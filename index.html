@@ -278,7 +278,10 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 "use strict";
 const LEEDS = [53.7997, -1.5492];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const ABUNDANCE = ["1–2 fruiting bodies", "A few", "A good handful", "A big flush"];
+const ABUNDANCE = ["Single/few", "Good flush", "Exceptional flush"];
+// Finds saved before the three-level scale show under its nearest level.
+const OLD_ABUNDANCE = { "1–2 fruiting bodies": "Single/few", "A few": "Single/few", "A good handful": "Good flush", "A big flush": "Exceptional flush" };
+const abundance = (a) => OLD_ABUNDANCE[a] || a || "";
 const SPECIES = [
   ["Chanterelle","Cantharellus cibarius"],["Penny Bun (Cep)","Boletus edulis"],["Bay Bolete","Imleria badia"],
   ["Hedgehog Fungus","Hydnum repandum"],["Chicken of the Woods","Laetiporus sulphureus"],["Hen of the Woods","Grifola frondosa"],
@@ -626,14 +629,17 @@ function updateLabels() {
     }
   }
 }
+// Place name for a find: the named wood or forest it's in, or "1.2 km NE of <wood>" within 5 km.
+// Distance is to the wood's outline box, so big forests aren't measured from their middle.
 function nearestWood(ll) {
   let best = null, bd = Infinity;
   for (const w of S.woods) {
-    const inside = w.bounds.contains(ll);
-    const d = inside ? 0 : distKm(ll, w.c);
+    const b = w.bounds, edge = [Math.min(Math.max(ll[0], b.getSouth()), b.getNorth()), Math.min(Math.max(ll[1], b.getWest()), b.getEast())];
+    const d = distKm(ll, edge);
     if (d < bd) { bd = d; best = w; }
   }
-  return best && bd < 1.5 ? best.name : "";
+  if (!best || bd > 5) return "";
+  return bd < 0.25 ? best.name : `${bd.toFixed(1)} km ${bearing(best.c, ll)} of ${best.name}`;
 }
 const ctl = L.control({ position: "topright" });
 ctl.onAdd = () => {
@@ -925,7 +931,7 @@ function renderList() {
     <div class="list">${list.map(f => `
       <button class="item" data-id="${esc(f.id)}" ${S.selected === f.id ? 'aria-current="true"' : ""}>
         <span class="swatch" style="background:${speciesColour(f.species)}"></span>
-        <span><span class="sp">${esc(f.species)}</span><br><span class="meta">${esc(f.place || fromLeeds([f.lat, f.lng]))}${f.abundance ? " · " + esc(f.abundance) : ""}${f.photos?.length ? ` · ${f.photos.length} photo${f.photos.length > 1 ? "s" : ""}` : ""}</span></span>
+        <span><span class="sp">${esc(f.species)}</span><br><span class="meta">${esc(f.place || nearestWood([f.lat, f.lng]) || fromLeeds([f.lat, f.lng]))}${f.abundance ? " · " + esc(abundance(f.abundance)) : ""}${f.photos?.length ? ` · ${f.photos.length} photo${f.photos.length > 1 ? "s" : ""}` : ""}</span></span>
         <span class="date">${esc(fmtDate(f.date))}</span>
       </button>`).join("") || `<p class="summary">No finds match these filters.</p>`}</div>`;
   bindFilters();
@@ -947,8 +953,8 @@ function renderDetail() {
     <div><h2>${esc(f.species)}</h2>${latin ? `<div class="latin">${esc(latin)}</div>` : ""}</div>
     <dl class="facts">
       <dt>Found</dt><dd>${esc(fmtDate(f.date))}</dd>
-      ${f.abundance ? `<dt>Amount</dt><dd>${esc(f.abundance)}</dd>` : ""}
-      ${f.place ? `<dt>Place</dt><dd>${esc(f.place)}</dd>` : ""}
+      ${f.abundance ? `<dt>Abundance</dt><dd>${esc(abundance(f.abundance))}</dd>` : ""}
+      ${f.place || nearestWood([f.lat, f.lng]) ? `<dt>Place</dt><dd>${esc(f.place || nearestWood([f.lat, f.lng]))}</dd>` : ""}
       <dt>Grid ref</dt><dd class="mono">${esc(gr || "Outside GB grid")}</dd>
       <dt>Lat, long</dt><dd class="mono">${f.lat.toFixed(5)}, ${f.lng.toFixed(5)} <button class="btn small" id="copyLL" style="margin-left:4px">Copy</button></dd>
       <dt>From Leeds</dt><dd>${esc(fromLeeds([f.lat, f.lng]))}</dd>
@@ -1021,7 +1027,7 @@ function renderStats() {
 let form = null;
 function openForm(f) {
   S.mode = "form"; S.tab = "finds";
-  form = { editing: f?.id || null, ll: f ? [f.lat, f.lng] : null, source: f ? "saved" : null, keep: [...(f?.photos || [])], removed: [], newPhotos: [], placeTouched: !!f?.place };
+  form = { editing: f?.id || null, ll: f ? [f.lat, f.lng] : null, source: f ? "saved" : null, keep: [...(f?.photos || [])], removed: [], newPhotos: [], place: f?.place || "" };
   const hint = $("#hint"); hint.textContent = "Tap the map where you found it"; hint.hidden = false;
   view.innerHTML = `<form class="form" id="findForm" novalidate>
     <h2>${f ? "Edit find" : "Log a find"}</h2>
@@ -1039,9 +1045,8 @@ function openForm(f) {
     </div></div>
     <div class="two">
       <label class="field"><span>Date found</span><input type="date" id="dateIn" required value="${esc(f?.date || today())}" max="${today()}"></label>
-      <label class="field"><span>How many</span><select id="abIn"><option value="">Not recorded</option>${ABUNDANCE.map(a => `<option ${a === f?.abundance ? "selected" : ""}>${a}</option>`).join("")}</select></label>
+      <label class="field"><span>Abundance</span><select id="abIn"><option value="">Not recorded</option>${ABUNDANCE.map(a => `<option ${a === abundance(f?.abundance) ? "selected" : ""}>${a}</option>`).join("")}</select></label>
     </div>
-    <label class="field"><span>Place name</span><input type="text" id="placeIn" placeholder="Filled from the nearest named wood" value="${esc(f?.place || "")}"></label>
     <label class="field"><span>Notes</span><textarea id="notesIn" placeholder="Habitat, host tree, condition, what you picked…">${esc(f?.notes || "")}</textarea></label>
     <div class="field"><span>Photos</span>
       <div class="photos" id="photoGrid"></div>
@@ -1053,7 +1058,6 @@ function openForm(f) {
   bindSpecies();
   if (form.ll) setDraftLocation(form.ll, "saved");
   renderPhotoGrid();
-  $("#placeIn").oninput = () => { form.placeTouched = true; };
   $("#cancelBtn").onclick = closeForm;
   $("#gpsBtn").onclick = useGps;
   $("#coordBtn").onclick = () => { const ll = parseCoords($("#coordIn").value); if (ll) setDraftLocation(ll, "typed"); else locMsg("Couldn't read that. Try a grid ref like SE 2934 3366 or 53.80, -1.55.", true); };
@@ -1081,10 +1085,11 @@ function setDraftLocation(ll, source) {
     draftMarker = L.marker(ll, { draggable: true, icon: L.divIcon({ className: "", html: `<div class="draft-pin"></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 2000 }).addTo(map);
     draftMarker.on("dragend", () => { const p = draftMarker.getLatLng(); setDraftLocation([p.lat, p.lng], "map"); });
   } else draftMarker.setLatLng(ll);
-  const gr = OSGB.gridRef(ll[0], ll[1], 8);
-  $("#locWhere").innerHTML = `<span class="mono">${esc(gr || ll.map(n => n.toFixed(5)).join(", "))}</span> · ${esc(fromLeeds(ll))}`;
+  // A saved find keeps its place name until it's moved.
+  if (source !== "saved" || !form.place) form.place = nearestWood(ll);
+  const gr = esc(OSGB.gridRef(ll[0], ll[1], 8) || ll.map(n => n.toFixed(5)).join(", "));
+  $("#locWhere").innerHTML = form.place ? `${esc(form.place)} · <span class="mono">${gr}</span>` : `<span class="mono">${gr}</span> · ${esc(fromLeeds(ll))}`;
   locMsg(({ map: "Placed on the map. Drag the pin to fine-tune.", gps: "Set from your location. Drag the pin to fine-tune.", photo: "Set from the photo's GPS. Drag the pin to fine-tune.", typed: "Set from the coordinates. Drag the pin to fine-tune.", saved: "Saved location. Tap the map or drag the pin to move it." })[source], false);
-  if (!form.placeTouched) { const w = nearestWood(ll); $("#placeIn").value = w; }
   if (!map.getBounds().pad(-0.1).contains(ll)) map.setView(ll, Math.max(map.getZoom(), 14));
 }
 function useGps() {
@@ -1129,7 +1134,7 @@ async function saveForm(e) {
     }
     const data = {
       species, date, lat: +form.ll[0].toFixed(6), lng: +form.ll[1].toFixed(6),
-      abundance: $("#abIn").value, place: $("#placeIn").value.trim(), notes: $("#notesIn").value.trim(),
+      abundance: $("#abIn").value, place: form.place || nearestWood(form.ll), notes: $("#notesIn").value.trim(),
       photos: [...form.keep, ...uploaded], gridRef: OSGB.gridRef(form.ll[0], form.ll[1], 10), updated: Date.now(),
     };
     let id = form.editing;
