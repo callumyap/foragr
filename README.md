@@ -8,7 +8,7 @@ Mushroom-finds map for woods within 100 km of Leeds. Static site hosted on Verce
 1. Go to https://console.firebase.google.com → **Add project** (Google Analytics not needed).
 2. **Build → Authentication → Get started → Sign-in method → Google → Enable**.
 3. **Build → Firestore Database → Create database** → pick location `europe-west2 (London)` → start in **production mode**.
-4. In Firestore, open the **Rules** tab, paste the contents of `firestore.rules`, and **Publish**.
+4. In Firestore, open the **Rules** tab, paste the contents of `../firestore.rules`, and **Publish**. That file sits outside this repo because it lists the Google accounts allowed to use the app; anyone else can sign in but can't read or save anything.
 5. **Project settings (cog) → Your apps → Web (</>)** → register an app (no hosting). Copy `apiKey`, `authDomain`, `projectId` and `appId` into `config.js`.
 
 The free Spark plan is enough: 1 GiB storage (roughly 2,000+ photos) and 50,000 reads a day. No billing card needed, because photos are stored in Firestore rather than Cloud Storage.

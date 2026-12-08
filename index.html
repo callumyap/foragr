@@ -712,7 +712,7 @@ async function connect() {
     let unsub = null;
     A.onAuthStateChanged(auth, (u) => {
       unsub?.(); unsub = null;
-      S.user = u; S.finds = []; S.col = null; S.assets = null; PHOTOS.clear();
+      S.user = u; S.denied = false; S.finds = []; S.col = null; S.assets = null; PHOTOS.clear();
       if (!u) { S.ready = true; setSync("off", "Signed out"); renderPins(); render(); return; }
       S.ready = false; setSync("wait", "Loading…"); render();
       const finds = F.collection(db, "users", u.uid, "finds");
@@ -732,7 +732,11 @@ async function connect() {
         const pending = snap.metadata.hasPendingWrites, cached = snap.metadata.fromCache;
         setSync(pending ? "wait" : cached ? "wait" : "live", pending ? (navigator.onLine ? "Saving…" : "Saved offline") : cached ? "Offline" : "Synced");
         renderPins(); if (S.mode !== "form") render(); else refreshSpecies();
-      }, (err) => { setSync("off", "Sync error"); S.ready = true; S.authError = err.code || err.message; render(); console.error(err); });
+      }, (err) => {
+        // Firestore rules only let approved Google accounts in; anyone else lands here.
+        if (err.code === "permission-denied") { S.denied = true; S.col = null; S.assets = null; S.ready = true; setSync("off", "Not approved"); renderPins(); render(); return; }
+        setSync("off", "Sync error"); S.ready = true; S.authError = err.code || err.message; render(); console.error(err);
+      });
     });
   } catch (e) {
     console.error(e);
@@ -800,6 +804,12 @@ function renderList() {
   if (!S.col) {
     if (S.setup) view.innerHTML = `<div class="notice warn"><b>Almost there: Firebase isn't connected yet.</b> Paste your Firebase web config into <span class="mono">config.js</span> (see README.md), then reload.</div>`;
     else if (S.loadError) view.innerHTML = `<div class="notice warn"><b>Couldn't reach the sign-in service.</b> Check your connection and reload. The map still works offline.</div>`;
+    else if (S.denied && S.user) {
+      view.innerHTML = `<div class="empty"><h3>This account isn't approved</h3>
+        <p>${esc(S.user.email || "This Google account")} doesn't have access to this foray log. Sign out and sign in with an approved Google account.</p>
+        <div class="row"><button class="btn" id="signOutBtn">Sign out</button></div></div>`;
+      $("#signOutBtn").onclick = signOut;
+    }
     else {
       view.innerHTML = `<div class="empty"><h3>Sign in to see your finds</h3>
         <p>Your finds and photos are private to your Google account and sync between your phone and computer. Once signed in, you can log finds with no signal; they upload when you're back in range.</p>
