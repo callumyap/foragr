@@ -117,10 +117,11 @@ header.top {
 .filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field > span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
-input[type="text"], input[type="search"], input[type="date"], select, textarea {
+input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="date"], select, textarea {
   width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 10px; min-width: 0;
 }
 textarea { min-height: 72px; resize: vertical; }
+.obs .by { font-size: 0.75rem; color: var(--muted); }
 .msel { position: relative; }
 .mselbtn { width: 100%; min-width: 0; text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 28px 8px 10px; cursor: pointer; position: relative; }
 .mselbtn span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -301,6 +302,14 @@ a.btn { color: inherit; text-decoration: none; }
 .acct .state { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600; color: var(--moss); }
 .acct .state .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .acct[data-state="denied"] .state { color: var(--danger); }
+.acct[data-state="unverified"] .state { color: var(--chanterelle); }
+.auth .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.78rem; margin: 6px 0 2px; }
+.auth .or::before, .auth .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.authform { display: flex; flex-direction: column; gap: 10px; }
+.authform h4 { margin: 0; font-size: 0.95rem; }
+.authform .formerr { margin: 0; color: var(--danger); font-size: 0.85rem; }
+.authform .formerr:empty { display: none; }
+.gbtn { display: inline-flex; align-items: center; gap: 10px; }
 .acct .em { font-size: 0.85rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acct .go { flex: none; font-size: 0.75rem; color: var(--muted); }
 </style>
@@ -844,21 +853,24 @@ function photoUrl(id) {
   if (!PHOTO_LOADING.has(id) && S.fb && S.user) {
     PHOTO_LOADING.add(id);
     const { F, db } = S.fb;
-    F.getDoc(F.doc(db, "users", S.user.uid, "photos", id)).then(snap => {
-      const d = snap.data()?.data; if (!d) return;
+    // shared photos; one not copied across yet is still in the uploader's own folder
+    F.getDoc(F.doc(db, "photos", id)).then(snap => snap.data()?.data || F.getDoc(F.doc(db, "users", S.user.uid, "photos", id)).then(s2 => s2.data()?.data)).then(d => {
+      if (!d) return;
       PHOTOS.set(id, d);
       document.querySelectorAll(`img[data-pid="${CSS.escape(id)}"]`).forEach(img => img.src = d);
     }).catch(e => console.warn("photo", id, e)).finally(() => PHOTO_LOADING.delete(id));
   }
   return "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 }
+const byMe = (u = S.user) => ({ uid: u.uid, name: u.displayName || (u.email || "").split("@")[0] || "someone" });
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* One-off move to spots: each find logged before spots existed becomes a spot (same id) with that find as
    its first observation. The old finds collection is left untouched as a backup. Runs only against the
    server, so an offline start can't mark it done early; meta/app.spotsFrom records that it has run. */
 async function migrateFinds(F, db, uid, spots) {
   try {
     const meta = F.doc(db, "users", uid, "meta", "app");
-    if ((await F.getDocFromServer(meta)).data()?.spotsFrom) return;
+    if ((await F.getDocFromServer(meta)).data()?.spotsFrom) return true;
     const [old, cur] = await Promise.all([F.getDocsFromServer(F.collection(db, "users", uid, "finds")), F.getDocsFromServer(spots)]);
     const have = new Set(cur.docs.map(d => d.id));
     for (const d of old.docs) {
@@ -868,29 +880,101 @@ async function migrateFinds(F, db, uid, spots) {
       await F.setDoc(F.doc(spots, d.id), data);
     }
     await F.setDoc(meta, { spotsFrom: Date.now() }, { merge: true });
-  } catch (e) { console.warn("Moving old finds to spots will retry next time:", e); }
+    return true;
+  } catch (e) { console.warn("Moving old finds to spots will retry next time:", e); return false; }
 }
+/* One-off copy of someone's own spots, photos and mushroom database into the shared log that everyone
+   signed in sees. Each observation becomes its own document, so two people logging at the same spot,
+   even offline, never overwrite each other. A mushroom both people changed is merged.
+   The copies in users/{uid} are left untouched as a backup; meta/app.sharedFrom records that it has run. */
+async function migrateShared(F, db, u) {
+  try {
+    const meta = F.doc(db, "users", u.uid, "meta", "app");
+    if ((await F.getDocFromServer(meta)).data()?.sharedFrom) return;
+    S.migrating = true; setSync("wait", "Sharing your spots…");
+    const mine = (c) => F.getDocsFromServer(F.collection(db, "users", u.uid, c));
+    if (!(await migrateFinds(F, db, u.uid, F.collection(db, "users", u.uid, "spots")))) return;
+    const [spots, species, photos, shared] = await Promise.all([mine("spots"), mine("species"), mine("photos"), F.getDocsFromServer(F.collection(db, "species"))]);
+    const by = byMe(u);
+    for (const d of photos.docs) await F.setDoc(F.doc(db, "photos", d.id), { ...d.data(), by });
+    for (const d of spots.docs) {
+      const sp = toSpot(d.id, d.data()); if (!sp) continue;
+      const { id, obs, ...rest } = sp, b = F.writeBatch(db);
+      b.set(F.doc(db, "spots", id), { ...rest, by });
+      for (const o of obs) { const oid = `${id}_${o.id}`; b.set(F.doc(db, "observations", oid), { ...o, id: oid, spot: id, by }); }
+      await b.commit();
+    }
+    const have = shared.docs.map(d => ({ id: d.id, ...d.data() }));
+    const lc = (t) => (t || "").trim().toLowerCase();
+    for (const d of species.docs) {
+      const x = d.data(); if (!x.key && !x.name) continue;
+      const hit = have.find(h => x.key ? h.key === x.key : !h.key && lc(h.name) === lc(x.name));
+      if (!hit) { await F.setDoc(F.doc(db, "species", d.id), { ...x, by }); have.push({ id: d.id, ...x }); continue; }
+      const notes = [hit.notes, x.notes].map(t => (t || "").trim()).filter((t, i, a) => t && a.indexOf(t) === i).join("\n\n");
+      const merged = { notes, photos: [...new Set([...(hit.photos || []), ...(x.photos || [])])], hidden: !!hit.hidden && !!x.hidden,
+        thumb: hit.thumb || x.thumb || "", thumbOf: hit.thumb ? hit.thumbOf || "" : x.thumbOf || "", updated: Date.now() };
+      await F.updateDoc(F.doc(db, "species", hit.id), merged); Object.assign(hit, merged);
+    }
+    await F.setDoc(meta, { sharedFrom: Date.now() }, { merge: true });
+  } catch (e) { console.warn("Copying your spots to the shared log will retry next time:", e); }
+  finally { if (S.migrating) { S.migrating = false; if (S.ready && S.user) { setSync("live", "Synced"); render(); } } }
+}
+const AUTH_ERR = {
+  "auth/invalid-credential": "That email and password don't match. Check them, or reset your password.",
+  "auth/wrong-password": "That email and password don't match. Check them, or reset your password.",
+  "auth/user-not-found": "That email and password don't match. Check them, or reset your password.",
+  "auth/invalid-email": "That doesn't look like an email address.",
+  "auth/missing-password": "Enter your password.",
+  "auth/weak-password": "Use a password of at least 6 characters.",
+  "auth/email-already-in-use": "There's already an account for that email. Sign in instead, or reset the password. For a Gmail address, try Sign in with Google.",
+  "auth/account-exists-with-different-credential": "This email already has an account with a password. Sign in with your email below.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes and try again.",
+  "auth/network-request-failed": "No connection. Check your signal and try again.",
+  "auth/operation-not-allowed": "Email sign-in isn't switched on for this log yet.",
+};
+const authMsg = (e) => AUTH_ERR[e?.code] || `Sign-in failed (${e?.code || e?.message || e}).`;
+const googleErr = (e) => AUTH_ERR[e?.code] || `Sign-in failed (${e?.code || e?.message || e}). If this says unauthorized-domain, add this site's address under Firebase → Authentication → Settings → Authorised domains.`;
 async function signIn() {
   const { A, auth } = S.fb; S.authError = "";
   const provider = new A.GoogleAuthProvider();
   try { await A.signInWithPopup(auth, provider); }
   catch (e) {
     if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) return A.signInWithRedirect(auth, provider);
-    if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") { S.authError = e.code || e.message; render(); }
+    if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") { S.authError = googleErr(e); render(); }
   }
 }
+const backHere = () => ({ url: location.origin + location.pathname });
+async function emailAuth(mode, name, email, pass) {
+  const { A, auth } = S.fb;
+  if (mode === "reset") { await A.sendPasswordResetEmail(auth, email, backHere()); return "If there's an account for that email, a reset link is on its way. Check your spam folder too."; }
+  if (mode === "in") { await A.signInWithEmailAndPassword(auth, email, pass); return ""; }
+  const { user } = await A.createUserWithEmailAndPassword(auth, email, pass);
+  await A.updateProfile(user, { displayName: name });
+  try { await A.sendEmailVerification(user, backHere()); } catch (e) { console.warn(e); }
+  render();
+  return "";
+}
+// Email accounts must confirm their address before the database lets them in.
+const needsVerify = (u) => !u.emailVerified && u.providerData.some(p => p.providerId === "password");
+async function checkVerified(quiet) {
+  const { A, auth } = S.fb, u = auth.currentUser; if (!u || !S.unverified) return;
+  try { await A.reload(u); } catch (e) { if (!quiet) { S.verifyMsg = authMsg(e); render(); } return; }
+  if (auth.currentUser.emailVerified) { await auth.currentUser.getIdToken(true); S.verifyMsg = ""; S.start(auth.currentUser); }
+  else if (!quiet) { S.verifyMsg = "Not confirmed yet. Open the link in the email, then tap Continue again."; render(); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.unverified) checkVerified(true); });
 function acctBadge() {
   const el = $("#acct"), u = S.user;
   el.hidden = !u;
   if (!u) return;
-  const who = u.email || u.displayName || "Google account";
-  el.dataset.state = S.denied ? "denied" : "ok";
+  const who = u.email || u.displayName || "Account";
+  el.dataset.state = S.denied ? "denied" : S.unverified ? "unverified" : "ok";
   el.innerHTML = `<span class="av" aria-hidden="true">${esc(who[0].toUpperCase())}${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>
-    <span class="who"><span class="state"><span class="dot"></span>${S.denied ? "Signed in · not approved" : "Signed in"}</span><span class="em">${esc(who)}</span></span>
+    <span class="who"><span class="state"><span class="dot"></span>${S.denied ? "Signed in · not approved" : S.unverified ? "Signed in · email not confirmed" : "Signed in"}</span><span class="em">${esc(who)}</span></span>
     <span class="go">Account ›</span>`;
 }
 $("#acct").onclick = () => { if (S.user && S.mode !== "form") { S.mode = "account"; render(); } };
-async function signOut() { S.selected = null; S.mode = "list"; await S.fb.A.signOut(S.fb.auth); }
+async function signOut() { S.selected = null; S.mode = "list"; S.authMode = "in"; await S.fb.A.signOut(S.fb.auth); }
 $("#sync").onclick = () => { if (S.user && S.mode !== "form") { S.mode = "account"; render(); } };
 $("#sync").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#sync").onclick(); } };
 
@@ -905,46 +989,73 @@ async function connect() {
     try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
     catch { db = F.getFirestore(app); }
     S.fb = { A, F, auth, db };
-    A.getRedirectResult(auth).catch(e => { S.authError = e.code || e.message; render(); });
-    let unsub = null, unsubSp = null;
-    A.onAuthStateChanged(auth, (u) => {
-      unsub?.(); unsub = null; unsubSp?.(); unsubSp = null;
-      S.user = u; S.denied = false; S.spots = []; S.species = []; S.col = null; S.spCol = null; S.assets = null; PHOTOS.clear();
+    A.getRedirectResult(auth).catch(e => { S.authError = googleErr(e); render(); });
+    // The log is shared: everyone signed in reads and writes the same spots, observations, photos and mushrooms.
+    const spotsC = F.collection(db, "spots"), obsC = F.collection(db, "observations"), photosC = F.collection(db, "photos"), speciesC = F.collection(db, "species");
+    let unsubs = [];
+    const stop = () => { unsubs.forEach(f => f()); unsubs = []; };
+    const fail = (err) => {
+      // Firestore rules only let approved accounts in; anyone else lands here.
+      if (err.code === "permission-denied") { stop(); S.denied = true; S.col = null; S.spCol = null; S.assets = null; S.ready = true; setSync("off", "Not approved"); renderPins(); render(); return; }
+      setSync("off", "Sync error"); S.ready = true; S.authError = err.code || err.message; render(); console.error(err);
+    };
+    S.start = (u) => {
+      stop();
+      S.user = u; S.denied = false; S.unverified = false; S.spots = []; S.species = []; S.col = null; S.spCol = null; S.assets = null; PHOTOS.clear();
       if (!u) { S.ready = true; setSync("off", "Signed out"); renderPins(); render(); return; }
+      S.authMode = "in"; S.authError = "";
+      if (needsVerify(u)) { S.unverified = true; S.ready = true; setSync("off", "Confirm your email"); renderPins(); render(); return; }
       S.ready = false; setSync("wait", "Loading…"); render();
-      const finds = F.collection(db, "users", u.uid, "spots");
-      const photos = F.collection(db, "users", u.uid, "photos");
+      /* The app hands over a spot with all its observations; write only what changed. Each observation is
+         its own document, so one added here never overwrites one someone else added meanwhile. */
+      const current = (id) => S.spots.find(x => x.id === id);
+      const obsOps = (b, spotId, list) => {
+        const before = new Map((current(spotId)?.obs || []).map(o => [o.id, o])), keep = new Set(list.map(o => o.id));
+        for (const o of list) if (!sameJson(before.get(o.id), o)) b.set(F.doc(obsC, o.id), { ...o, by: o.by || byMe(), spot: spotId });
+        for (const id of before.keys()) if (!keep.has(id)) b.delete(F.doc(obsC, id));
+      };
       S.col = {
-        doc: (id) => ({ update: (d) => soft(F.updateDoc(F.doc(finds, id), d)), delete: () => soft(F.deleteDoc(F.doc(finds, id))) }),
-        add: async (d) => { const ref = F.doc(finds); await soft(F.setDoc(ref, d)); return ref; },
+        doc: (id) => ({
+          update: (d) => {
+            const { obs, ...rest } = d, cur = current(id) || {}, b = F.writeBatch(db);
+            for (const k of Object.keys(rest)) if (k !== "updated" && sameJson(cur[k], rest[k])) delete rest[k];
+            if (obs) obsOps(b, id, obs);
+            b.update(F.doc(spotsC, id), rest);
+            return soft(b.commit());
+          },
+          delete: () => { const b = F.writeBatch(db); for (const o of current(id)?.obs || []) b.delete(F.doc(obsC, o.id)); b.delete(F.doc(spotsC, id)); return soft(b.commit()); },
+        }),
+        add: async (d) => { const { obs = [], ...rest } = d, ref = F.doc(spotsC), b = F.writeBatch(db); b.set(ref, { ...rest, by: byMe() }); obsOps(b, ref.id, obs); await soft(b.commit()); return ref; },
       };
       S.assets = {
-        upload: async (file) => { const data = await photoData(file); const ref = F.doc(photos); await soft(F.setDoc(ref, { data, created: Date.now() })); PHOTOS.set(ref.id, data); return { id: ref.id }; },
-        delete: (id) => soft(F.deleteDoc(F.doc(photos, id))),
+        upload: async (file) => { const data = await photoData(file); const ref = F.doc(photosC); await soft(F.setDoc(ref, { data, by: byMe(), created: Date.now() })); PHOTOS.set(ref.id, data); return { id: ref.id }; },
+        delete: (id) => soft(F.deleteDoc(F.doc(photosC, id))),
       };
-      // the mushroom database: your own mushrooms, and your changes to the built-in ones
-      const species = F.collection(db, "users", u.uid, "species");
+      // the mushroom database: everyone's own mushrooms, and changes to the built-in ones
       S.spCol = {
-        doc: (id) => ({ update: (d) => soft(F.updateDoc(F.doc(species, id), d)), delete: () => soft(F.deleteDoc(F.doc(species, id))) }),
-        add: async (d) => { const ref = F.doc(species); await soft(F.setDoc(ref, d)); return ref; },
+        doc: (id) => ({ update: (d) => soft(F.updateDoc(F.doc(speciesC, id), d)), delete: () => soft(F.deleteDoc(F.doc(speciesC, id))) }),
+        add: async (d) => { const ref = F.doc(speciesC); await soft(F.setDoc(ref, { ...d, by: byMe() })); return ref; },
       };
-      unsubSp = F.onSnapshot(species, (snap) => {
+      unsubs.push(F.onSnapshot(speciesC, (snap) => {
         S.species = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (S.mode !== "form") render(); else refreshSpecies();
-      }, (err) => console.warn("species", err.code || err));
-      migrateFinds(F, db, u.uid, finds);
-      unsub = F.onSnapshot(finds, { includeMetadataChanges: true }, (snap) => {
-        S.spots = sortSpots(snap.docs.map(d => toSpot(d.id, d.data())).filter(Boolean));
+      }, (err) => console.warn("species", err.code || err)));
+      let spots = null, obs = null;
+      const join = () => {
+        if (!spots || !obs) return;
+        const bySpot = new Map();
+        for (const d of obs.docs) { const { spot, ...o } = d.data(); if (!o.date) continue; if (!bySpot.has(spot)) bySpot.set(spot, []); bySpot.get(spot).push({ ...o, id: d.id }); }
+        S.spots = sortSpots(spots.docs.map(d => toSpot(d.id, { ...d.data(), obs: bySpot.get(d.id) || [] })).filter(Boolean));
         S.ready = true;
-        const pending = snap.metadata.hasPendingWrites, cached = snap.metadata.fromCache;
-        setSync(pending ? "wait" : cached ? "wait" : "live", pending ? (navigator.onLine ? "Saving…" : "Saved offline") : cached ? "Offline" : "Synced");
+        const pending = spots.metadata.hasPendingWrites || obs.metadata.hasPendingWrites, cached = spots.metadata.fromCache || obs.metadata.fromCache;
+        setSync(pending || cached || S.migrating ? "wait" : "live", pending ? (navigator.onLine ? "Saving…" : "Saved offline") : cached ? "Offline" : S.migrating ? "Sharing your spots…" : "Synced");
         renderPins(); if (S.mode !== "form") render(); else refreshSpecies();
-      }, (err) => {
-        // Firestore rules only let approved Google accounts in; anyone else lands here.
-        if (err.code === "permission-denied") { S.denied = true; S.col = null; S.spCol = null; S.assets = null; S.ready = true; setSync("off", "Not approved"); renderPins(); render(); return; }
-        setSync("off", "Sync error"); S.ready = true; S.authError = err.code || err.message; render(); console.error(err);
-      });
-    });
+      };
+      unsubs.push(F.onSnapshot(spotsC, { includeMetadataChanges: true }, (snap) => { spots = snap; join(); }, fail));
+      unsubs.push(F.onSnapshot(obsC, { includeMetadataChanges: true }, (snap) => { obs = snap; join(); }, fail));
+      migrateShared(F, db, u);
+    };
+    A.onAuthStateChanged(auth, (u) => S.start(u));
   } catch (e) {
     console.error(e);
     S.ready = true; S.loadError = e.message || String(e); setSync("off", "Offline"); render();
@@ -1122,21 +1233,17 @@ function renderList() {
   if (!S.col) {
     if (S.setup) view.innerHTML = `<div class="notice warn"><b>Almost there: Firebase isn't connected yet.</b> Paste your Firebase web config into <span class="mono">config.js</span> (see README.md), then reload.</div>`;
     else if (S.loadError) view.innerHTML = `<div class="notice warn"><b>Couldn't reach the sign-in service.</b> Check your connection and reload. The map still works offline.</div>`;
+    else if (S.unverified && S.user) renderVerify();
     else if (S.denied && S.user) {
       view.innerHTML = `<div class="empty"><h3>This account isn't approved</h3>
-        <p>${esc(S.user.email || "This Google account")} doesn't have access to this foray log. Sign out and sign in with an approved Google account.</p>
+        <p>${esc(S.user.email || "This account")} doesn't have access to this foray log yet. Ask whoever runs it to add your email, then sign in again.</p>
         <div class="row"><button class="btn" id="signOutBtn">Sign out</button></div></div>`;
       $("#signOutBtn").onclick = signOut;
     }
-    else {
-      view.innerHTML = `<div class="empty"><h3>Sign in to see your finds</h3>
-        <p>Your finds and photos are private to your Google account and sync between your phone and computer. Once signed in, you can log finds with no signal; they upload when you're back in range.</p>
-        <div class="row"><button class="btn primary" id="signInBtn">Sign in with Google</button></div>
-        ${S.authError ? `<p class="summary" style="color:var(--danger)">Sign-in failed (${esc(S.authError)}). If this says unauthorized-domain, add this site's address under Firebase → Authentication → Settings → Authorised domains.</p>` : ""}</div>`;
-      $("#signInBtn").onclick = signIn;
-    }
+    else renderSignIn();
     return;
   }
+  if (!S.spots.length && S.migrating) { view.innerHTML = `<p class="summary">Moving your spots into the shared log…</p>`; return; }
   if (!S.spots.length) {
     view.innerHTML = `<div class="empty"><h3>No spots yet</h3>
       <p>A spot is a place you forage. Log a find to create one, then add an observation each time you go back, including visits when nothing's fruiting, to follow how it flushes through the season.</p>
@@ -1204,6 +1311,7 @@ function obsRow(s, o) {
     <div class="obshead"><span class="obsdate">${esc(fmtDate(o.date))}</span>
       <span class="obssp">${o.species ? `<span class="swatch" style="background:${speciesColour(o.species)}"></span>${esc(o.species)}` : "Nothing fruiting"}</span>
       ${o.abundance ? `<span class="lvl">${esc(o.abundance)}</span>` : ""}</div>
+    ${o.by?.name && o.by.uid !== S.user?.uid ? `<div class="by">Logged by ${esc(o.by.name)}</div>` : ""}
     ${o.notes ? `<div class="notes">${esc(o.notes)}</div>` : ""}
     ${o.photos?.length ? `<div class="photos">${o.photos.map(p => `<figure><img src="${photoUrl(p)}" data-pid="${esc(p)}" alt="Photo of ${esc(o.species || "the spot")}"></figure>`).join("")}</div>` : ""}
     <div class="row obsact"><button class="btn small" data-edit="${esc(o.id)}">Edit</button>${s.obs.length > 1 ? `<button class="btn small danger" data-del="${esc(o.id)}">Delete</button>` : ""}</div>
@@ -1276,11 +1384,58 @@ function renderDetail() {
 }
 function lightbox(src) { const d = document.createElement("div"); d.className = "lightbox"; d.innerHTML = `<img src="${esc(src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
 
+function renderSignIn() {
+  const m = S.authMode || "in", e = S.authEmail || "";
+  view.innerHTML = `<div class="empty auth"><h3>Sign in to the foray log</h3>
+    <p>Spots, observations and photos are shared by everyone with access, and sync between your phone and computer. Once signed in, you can log finds with no signal; they upload when you're back in range.</p>
+    <div class="row"><button class="btn gbtn" id="signInBtn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1Z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9Z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4Z"/></svg>Sign in with Google</button></div>
+    ${S.authError ? `<p class="summary" style="color:var(--danger)">${esc(S.authError)}</p>` : ""}
+    <div class="or"><span>or with your email</span></div>
+    <form class="authform" id="authForm" novalidate>
+      <h4>${m === "up" ? "Create an account" : m === "reset" ? "Reset your password" : "Sign in with email"}</h4>
+      ${m === "up" ? `<label class="field"><span>Your name</span><input type="text" id="auName" autocomplete="name" required></label>` : ""}
+      <label class="field"><span>Email</span><input type="email" id="auEmail" autocomplete="email" inputmode="email" required value="${esc(e)}"></label>
+      ${m !== "reset" ? `<label class="field"><span>Password</span><input type="password" id="auPass" autocomplete="${m === "up" ? "new-password" : "current-password"}" minlength="6" required></label>` : ""}
+      ${m === "up" ? `<p class="summary">At least 6 characters. We'll email you a link to confirm your address.</p>` : ""}
+      <p class="formerr" id="auErr" role="alert"></p>
+      <div class="row"><button class="btn primary" type="submit" id="auGo">${m === "up" ? "Create account" : m === "reset" ? "Email me a reset link" : "Sign in"}</button></div>
+      <p class="summary">${m === "in" ? `New here? <button type="button" class="linkbtn" data-am="up">Create an account</button> · <button type="button" class="linkbtn" data-am="reset">Forgot password?</button>` : `<button type="button" class="linkbtn" data-am="in">Back to sign in</button>`}</p>
+    </form></div>`;
+  $("#signInBtn").onclick = signIn;
+  view.querySelectorAll("[data-am]").forEach(b => b.onclick = () => { S.authEmail = $("#auEmail").value.trim(); S.authMode = b.dataset.am; renderSignIn(); $("#auEmail").focus(); });
+  $("#authForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const err = $("#auErr"), go = $("#auGo"), name = $("#auName")?.value.trim() || "", email = $("#auEmail").value.trim(), pass = $("#auPass")?.value || "";
+    S.authEmail = email; err.textContent = ""; err.style.color = "";
+    if (m === "up" && !name) { err.textContent = "Add your name. Others see it on the finds you log."; $("#auName").focus(); return; }
+    if (!email) { err.textContent = "Enter your email."; $("#auEmail").focus(); return; }
+    if (m !== "reset" && !pass) { err.textContent = "Enter your password."; $("#auPass").focus(); return; }
+    go.disabled = true; const label = go.textContent; go.textContent = m === "reset" ? "Sending…" : m === "up" ? "Creating…" : "Signing in…";
+    try { const msg = await emailAuth(m, name, email, pass); if (msg && err.isConnected) { err.style.color = "var(--moss)"; err.textContent = msg; } }
+    catch (ex) { if (err.isConnected) err.textContent = authMsg(ex); }
+    finally { if (go.isConnected) { go.disabled = false; go.textContent = label; } }
+  };
+}
+function renderVerify() {
+  const u = S.user;
+  view.innerHTML = `<div class="empty"><h3>Confirm your email</h3>
+    <p>We've sent a link to <b>${esc(u.email)}</b>. Open it to confirm your address, then come back here and tap Continue. It can take a minute to arrive, and may land in spam.</p>
+    <div class="row"><button class="btn primary" id="vGo">Continue</button><button class="btn" id="vResend">Resend email</button><button class="btn" id="signOutBtn">Sign out</button></div>
+    <p class="summary" id="vMsg" role="status">${esc(S.verifyMsg || "")}</p></div>`;
+  $("#vGo").onclick = async () => { $("#vGo").disabled = true; await checkVerified(false); if ($("#vGo")) $("#vGo").disabled = false; };
+  $("#vResend").onclick = async () => {
+    $("#vResend").disabled = true;
+    try { await S.fb.A.sendEmailVerification(S.fb.auth.currentUser, backHere()); S.verifyMsg = "Sent again. Check your inbox and spam."; }
+    catch (e) { S.verifyMsg = authMsg(e); }
+    renderVerify();
+  };
+  $("#signOutBtn").onclick = signOut;
+}
 function renderAccount() {
   if (!S.user) { S.mode = "list"; return render(); }
   view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
     <button class="btn small" id="back" style="align-self:flex-start">← Back</button>
-    <div><h3 style="margin:0 0 4px">Account</h3><p class="summary">Signed in as ${esc(S.user.email || S.user.displayName || "you")}. ${plural(S.spots.length, "spot")} and ${plural(S.spots.reduce((n, s) => n + s.obs.length, 0), "observation")} stored.</p></div>
+    <div><h3 style="margin:0 0 4px">Account</h3><p class="summary">Signed in as ${esc(S.user.email || S.user.displayName || "you")}${S.user.displayName && S.user.email ? ` (${esc(S.user.displayName)})` : ""}. The shared log holds ${plural(S.spots.length, "spot")} and ${plural(S.spots.reduce((n, s) => n + s.obs.length, 0), "observation")}. Everyone signed in sees and can edit the same spots, observations and mushrooms.</p></div>
     <div class="row"><button class="btn" id="exportBtn">Download a backup (JSON)</button><button class="btn danger" id="signOutBtn">Sign out</button></div>
   </div>`;
   $("#back").onclick = () => { S.mode = "list"; render(); };
