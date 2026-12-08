@@ -1,6 +1,6 @@
 # Leeds Foray Log
 
-Mushroom-finds map for woods within 100 km of Leeds. Static site hosted on Vercel (deployed from the GitHub repo `callumyap/foragr`); finds and photos sync through Firebase (Google sign-in + Firestore). Satellite imagery is live from Esri World Imagery.
+Mushroom-spot map centred on Leeds. Each spot keeps dated observations (species, abundance, notes, photos), so you can follow how a spot flushes through the season. Static site hosted on Vercel (deployed from the GitHub repo `callumyap/foragr`); spots and photos sync through Firebase (Google sign-in + Firestore). Satellite imagery is live from Esri World Imagery; footpaths, woods, roads and places are from OpenStreetMap.
 
 ## One-time setup
 
@@ -14,7 +14,7 @@ Mushroom-finds map for woods within 100 km of Leeds. Static site hosted on Verce
 The free Spark plan is enough: 1 GiB storage (roughly 2,000+ photos) and 50,000 reads a day. No billing card needed, because photos are stored in Firestore rather than Cloud Storage.
 
 ### 2. Vercel
-1. Push this `site/` folder as the root of a GitHub repository (already done: `callumyap/foragr`, branch `main`). Your finds are not in the repo, only the app.
+1. Push this `site/` folder as the root of a GitHub repository (already done: `callumyap/foragr`, branch `main`). Your spots are not in the repo, only the app.
 2. On https://vercel.com, sign in with GitHub → **Add New… → Project** → import the repository.
 3. Leave **Framework Preset** as **Other**, with no build command and the root directory as `./`, then **Deploy**. The site appears at `https://<project>.vercel.app`.
 4. Back in Firebase: **Authentication → Settings → Authorised domains → Add domain** → your `<project>.vercel.app` domain (and any custom domain you add in Vercel).
@@ -27,5 +27,10 @@ Open the site, sign in, then **Share → Add to Home Screen** (iPhone) or **⋮ 
 ## Updating
 Edit `../leeds-foray-log.html` (or the build scripts), run `python3 ../build/make_site.py`, then commit and push from `site/`; Vercel redeploys automatically. `config.js` is kept as-is.
 
+To refresh the footpaths from OpenStreetMap: `../build/fetch_paths.sh <download dir>` (about 36 Overpass queries), then `python3 ../build/paths.py <download dir> ..` and rebuild.
+
+## Spots
+Finds logged before spots existed were copied once into spots (one spot per find, same id) the first time you signed in after the change; the original `finds` collection in Firestore is left untouched as a backup.
+
 ## Offline use
-Finds you open while online are cached on the device. You can log finds with no signal; they upload when you're back in range (the status chip shows "Saved offline"). Satellite tiles need signal; the woodland, terrain and contour maps are part of the site.
+Spots you open while online are cached on the device. You can log finds with no signal; they upload when you're back in range (the status chip shows "Saved offline"). Satellite tiles need signal; the woodland, footpath, terrain and contour maps are part of the site.

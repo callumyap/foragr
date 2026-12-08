@@ -35,6 +35,8 @@
   --halo: rgba(249, 250, 246, 0.9);
   --shadow: 0 6px 24px rgba(27, 35, 30, 0.14);
   --contour: #a8743f;
+  --row: #c42d5c;
+  --trail: #5f4b38;
   --raster-filter: none;
   --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -46,7 +48,7 @@
     --moss: #7fb38a; --moss-ink: #0f1a12; --chanterelle: #f0a93a; --danger: #e07a68;
     --land: #171d18; --wood: #24372a; --wood-edge: #2f4836; --water: #1f3a4b; --road: #6d5f43; --park: #6f9a63;
     --label: #b8c4ba; --halo: rgba(18, 23, 19, 0.85); --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-    --contour: #b98d5c; --raster-filter: brightness(0.72) saturate(0.85);
+    --contour: #b98d5c; --row: #f2839f; --trail: #c9b597; --raster-filter: brightness(0.72) saturate(0.85);
     color-scheme: dark;
   }
 }
@@ -55,7 +57,7 @@
   --moss: #7fb38a; --moss-ink: #0f1a12; --chanterelle: #f0a93a; --danger: #e07a68;
   --land: #171d18; --wood: #24372a; --wood-edge: #2f4836; --water: #1f3a4b; --road: #6d5f43; --park: #6f9a63;
   --label: #b8c4ba; --halo: rgba(18, 23, 19, 0.85); --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-    --contour: #b98d5c; --raster-filter: brightness(0.72) saturate(0.85);
+    --contour: #b98d5c; --row: #f2839f; --trail: #c9b597; --raster-filter: brightness(0.72) saturate(0.85);
   color-scheme: dark;
 }
 html, body { height: 100%; margin: 0; }
@@ -141,6 +143,28 @@ textarea { min-height: 72px; resize: vertical; }
 .swatch { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
 .item .sp { font-weight: 600; }
 .item .meta { color: var(--muted); font-size: 0.8rem; min-width: 0; overflow-wrap: anywhere; }
+.item .dots { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
+.item .dots .swatch { margin-top: 0; }
+.item .ab { font-family: var(--f-body); font-size: 0.72rem; }
+.obslist { display: flex; flex-direction: column; }
+.obs { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); border-radius: 6px; transition: background 0.6s; }
+.obs.flash { background: var(--bg); transition: none; }
+.obshead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.obsdate { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.obssp { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.obssp .swatch { margin-top: 0; }
+.lvl { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+.season { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.season svg { display: block; overflow: visible; }
+.season .gl { stroke: var(--line); stroke-width: 1; }
+.season .mg { stroke: var(--line); stroke-width: 1; opacity: 0.5; }
+.season .today { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.season .yl { font-size: 8.5px; fill: var(--muted); text-anchor: end; }
+.season .lt { font-size: 10.5px; font-weight: 600; fill: var(--ink); }
+.season .ml { font-size: 9px; fill: var(--muted); text-anchor: middle; }
+.season .pt { cursor: pointer; }
+.nearpick { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 0.85rem; }
+.nearpick label { display: flex; gap: 8px; align-items: baseline; }
 .item .date { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .empty { border: 1px dashed var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
@@ -197,8 +221,6 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 .find-pin { width: 26px; height: 26px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
 .find-pin.sel { width: 36px; height: 36px; }
 .find-pin.sel .halo path { stroke: #ffd75e; stroke-width: 4; }
-.draft-pin { width: 26px; height: 26px; border-radius: 50%; background: transparent; border: 3px solid var(--chanterelle); box-shadow: 0 0 0 3px var(--halo), 0 0 0 5px var(--ink); }
-.draft-pin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink); }
 .lbl { white-space: nowrap; color: var(--label); text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 2px var(--halo); pointer-events: none; transform: translate(-50%, -50%); display: inline-block; }
 .lbl.city { font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
 .lbl.town { font-weight: 600; font-size: 12.5px; }
@@ -212,6 +234,7 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 .leaflet-div-icon { background: none; border: 0; }
 .mapctl { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .mapctl .btn { box-shadow: var(--shadow); }
+a.btn { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
 .layerbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 12px; width: 230px; max-width: calc(100vw - 80px); display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
 .layerbox h4 { margin: 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
@@ -229,6 +252,8 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 .checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 0.85rem; }
 .checks input { accent-color: var(--moss); width: 16px; height: 16px; }
 .layerbox .note { font-size: 0.72rem; color: var(--muted); }
+.trailkey { display: grid; grid-template-columns: 28px 1fr; gap: 2px 8px; align-items: center; margin: -2px 0 2px 24px; font-size: 0.72rem; color: var(--muted); }
+.trailkey svg { display: block; }
 .lyr-terrain { filter: var(--raster-filter); }
 .lbl.height { font-family: var(--f-mono); font-size: 9.5px; color: var(--contour); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -259,7 +284,7 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
     </div>
     <aside class="panel" id="panel">
       <div class="tabs" role="tablist">
-        <button class="tab" role="tab" id="tabFinds" aria-selected="true">Finds</button>
+        <button class="tab" role="tab" id="tabFinds" aria-selected="true">Spots</button>
         <button class="tab" role="tab" id="tabStats" aria-selected="false">Seasons</button>
         <span class="grow"></span>
         <button class="btn primary small" id="addBtn" style="margin-bottom:8px">+ Log find</button>
@@ -278,7 +303,7 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 "use strict";
 const LEEDS = [53.7997, -1.5492];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const ABUNDANCE = ["Single/few", "Good flush", "Exceptional flush"];
+const ABUNDANCE = ["None found", "Single/few", "Good flush", "Exceptional flush"];
 // Finds saved before the three-level scale show under its nearest level.
 const OLD_ABUNDANCE = { "1–2 fruiting bodies": "Single/few", "A few": "Single/few", "A good handful": "Good flush", "A big flush": "Exceptional flush" };
 const abundance = (a) => OLD_ABUNDANCE[a] || a || "";
@@ -425,7 +450,7 @@ async function shrinkImage(file) {
 
 /* ---------- state ---------- */
 const S = {
-  finds: [], ready: false, db: null, col: null, assets: null, uid: null,
+  spots: [], chartYear: null, ready: false, db: null, col: null, assets: null, uid: null,
   tab: "finds", mode: "list", selected: null,
   filter: store.get("foray.filter", { species: "", month: "", year: "" }),
   draft: null, woods: [],
@@ -439,26 +464,38 @@ if (startView) map.setView(startView.c, startView.z); else map.setView(LEEDS, 9)
 map.on("moveend", () => { store.set("foray.view", { c: [map.getCenter().lat, map.getCenter().lng], z: map.getZoom() }); updateLabels(); });
 
 /* panes, bottom to top: imagery, woods, hill shade, contours, roads/rivers (overlayPane), markers */
-const PANES = { raster: 200, woods: 300, shade: 350, contours: 370 };
+const PANES = { raster: 200, woods: 300, shade: 350, contours: 370, paths: 380 };
 for (const [name, z] of Object.entries(PANES)) { const p = map.createPane(name); p.style.zIndex = z; p.style.pointerEvents = "none"; }
 const woodRend = L.canvas({ padding: 0.3, pane: "woods" });
 const lineRend = L.canvas({ padding: 0.3 });
+const pathRend = L.canvas({ padding: 0.3, pane: "paths" });
 const contourRend = L.canvas({ padding: 0.3, pane: "contours" });
 
 const base = { woods: L.layerGroup(), parks: L.layerGroup(), water: L.layerGroup(), roads: L.layerGroup(), coast: L.layerGroup() };
 const labelLayer = L.layerGroup().addTo(map);
 const findLayer = L.layerGroup().addTo(map);
 let draftMarker = null;
+let form = null;
 let BASE = null;
 
 /* ---------- map layers ---------- */
 const BASEMAPS = {
-  woodland: { name: "Woodland", preset: { woods: true, contours: false, shade: false, roads: true, labels: true } },
-  topo: { name: "Topographic", preset: { woods: true, contours: true, shade: true, roads: true, labels: true } },
-  terrain: { name: "Terrain", preset: { woods: true, contours: false, shade: false, roads: true, labels: true } },
-  sat: { name: "Satellite", preset: { woods: false, contours: false, shade: false, roads: false, labels: true } },
+  woodland: { name: "Woodland", preset: { woods: true, paths: true, contours: false, shade: false, roads: true, labels: true } },
+  topo: { name: "Topographic", preset: { woods: true, paths: true, contours: true, shade: true, roads: true, labels: true } },
+  terrain: { name: "Terrain", preset: { woods: true, paths: true, contours: false, shade: false, roads: true, labels: true } },
+  sat: { name: "Satellite", preset: { woods: false, paths: true, contours: false, shade: false, roads: false, labels: true } },
 };
-const OVERLAYS = { woods: "Woodland", contours: "Contours (10 m)", shade: "Hill shading", roads: "Roads & rivers", labels: "Place names" };
+const OVERLAYS = { woods: "Woodland", paths: "Footpaths & trails", contours: "Contours (10 m)", shade: "Hill shading", roads: "Roads & rivers", labels: "Place names" };
+/* Footpaths and trails from OpenStreetMap: public rights of way in pink-red, each type with its own dash, so the
+   key doesn't rely on colour; other paths and tracks in brown. */
+const TRAIL_STYLE = {
+  fp: { c: "--row", w: 1.7, d: "5 4", name: "Public footpath" },
+  bw: { c: "--row", w: 2, d: "11 4", name: "Public bridleway" },
+  by: { c: "--row", w: 2.2, d: "11 3 2 3", name: "Byway" },
+  pa: { c: "--trail", w: 1.3, d: "2 3", name: "Other path" },
+  tk: { c: "--trail", w: 1.5, d: "8 3", name: "Track" },
+};
+const TRAIL_MIN_Z = 13;
 const ATTR = {
   sat: 'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics and the GIS User Community',
   dem: 'Elevation: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; SRTM, EU-DEM and others)',
@@ -532,6 +569,39 @@ function updateContours() {
   } else contours.minor.remove();
 }
 
+/* trails load per z11 chunk once zoomed in; chunks out of view are kept but taken off the map */
+const trails = { group: L.layerGroup(), chunks: new Map(), loading: new Set() };
+async function loadTrails(id) {
+  if (trails.chunks.has(id) || trails.loading.has(id)) return;
+  trails.loading.add(id);
+  try {
+    const r = await fetch(`layers/paths/${id}.json`); if (!r.ok) throw new Error(r.status);
+    const data = await r.json(), g = L.layerGroup();
+    for (const k of ["tk", "pa", "by", "bw", "fp"]) for (const flat of data[k] || []) L.polyline(decode(flat), { renderer: pathRend, interactive: false, k }).addTo(g);
+    trails.chunks.set(id, g);
+  } catch (e) { console.warn("trails", id, e); }
+  trails.loading.delete(id);
+  updateTrails();
+}
+function styleTrails(g, scale) {
+  if (g.scale === scale) return;
+  g.scale = scale;
+  const col = { "--row": cssVar("--row"), "--trail": cssVar("--trail") };
+  g.eachLayer(l => { const t = TRAIL_STYLE[l.options.k]; l.setStyle({ color: col[t.c], weight: t.w * scale, dashArray: t.d.split(" ").map(n => +n * scale).join(" "), lineCap: "butt", opacity: 0.95 }); });
+}
+function updateTrails() {
+  const m = LAYERS?.paths, z = map.getZoom();
+  if (!S.show.paths || z < TRAIL_MIN_Z || !m) { trails.group.remove(); return; }
+  trails.group.addTo(map);
+  const vb = map.getBounds().pad(0.2), scale = z >= 16 ? 1.5 : z >= 15 ? 1.25 : 1, want = new Set();
+  for (const id of m.chunks) {
+    const [x, y] = id.split("_").map(Number);
+    if (L.latLngBounds([[t2lat(y + 1, m.cz), t2lon(x, m.cz)], [t2lat(y, m.cz), t2lon(x + 1, m.cz)]]).intersects(vb)) want.add(id);
+  }
+  for (const id of want) { const g = trails.chunks.get(id); if (!g) { loadTrails(id); continue; } styleTrails(g, scale); if (!trails.group.hasLayer(g)) trails.group.addLayer(g); }
+  trails.chunks.forEach((g, id) => { if (!want.has(id) && trails.group.hasLayer(g)) trails.group.removeLayer(g); });
+}
+
 // Woods, roads and rivers exist only around Leeds, so they wait until zoom 7; the coastline gives context nationally.
 function showBase() {
   const detail = map.getZoom() >= 7;
@@ -546,6 +616,7 @@ function applyLayers() {
   showBase();
   S.show.labels ? labelLayer.addTo(map) : labelLayer.remove();
   updateContours();
+  updateTrails();
   const a = map.attributionControl;
   a.removeAttribution(ATTR.sat); a.removeAttribution(ATTR.dem);
   if (S.base === "sat") a.addAttribution(ATTR.sat);
@@ -649,10 +720,11 @@ ctl.onAdd = () => {
       <h4>Base map</h4>
       <div class="basegrid">${Object.entries(BASEMAPS).map(([k, v]) => `<label><input type="radio" name="basemap" id="base-${k}" value="${k}"><span class="sw sw-${k}"></span>${v.name}</label>`).join("")}</div>
       <h4>Show</h4>
-      <div class="checks">${Object.entries(OVERLAYS).map(([k, v]) => `<label><input type="checkbox" id="ov-${k}" value="${k}">${v}</label>`).join("")}</div>
+      <div class="checks">${Object.entries(OVERLAYS).map(([k, v]) => `<label><input type="checkbox" id="ov-${k}" value="${k}">${v}</label>` + (k === "paths" ? `<div class="trailkey" id="trailKey">${Object.values(TRAIL_STYLE).map(t =>
+        `<svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="var(${t.c})" stroke-width="${t.w}" stroke-dasharray="${t.d}"/></svg><span>${t.name}</span>`).join("")}</div>` : "")).join("")}</div>
       <div class="note" id="layerNote"></div>
     </div>
-    <button class="btn small" id="fitBtn" title="Zoom to all visible finds">Fit finds</button><button class="btn small" id="leedsBtn" title="Back to Leeds">Leeds</button>`;
+    <button class="btn small" id="fitBtn" title="Zoom to all visible spots">Fit spots</button><button class="btn small" id="leedsBtn" title="Back to Leeds">Leeds</button>`;
   L.DomEvent.disableClickPropagation(d);
   L.DomEvent.disableScrollPropagation(d);
   return d;
@@ -662,16 +734,21 @@ function syncLayerBox() {
   for (const k of Object.keys(BASEMAPS)) $(`#base-${k}`).checked = S.base === k;
   for (const k of Object.keys(OVERLAYS)) $(`#ov-${k}`).checked = !!S.show[k];
   $("#ov-shade").disabled = S.base === "terrain" || S.base === "sat";
+  // the footpaths option only shows once its data has been built (layers.json lists "paths")
+  $("#ov-paths").closest("label").hidden = !LAYERS?.paths;
+  $("#trailKey").hidden = !S.show.paths || !LAYERS?.paths;
   $("#layerNote").textContent = S.base === "sat" ? "Satellite imagery is 10 m resolution: woods, clearings and rides show, single trees don't."
     : [S.base === "terrain" ? "Colour shows height, from green lowland to brown moor tops." : S.show.contours ? "10 m contours appear when you zoom in; heights label at closer zoom." : "",
-       "Woodland, roads, terrain and contours are mapped around Leeds only; use Satellite elsewhere."].filter(Boolean).join(" ");
+       LAYERS?.paths && S.show.paths && map.getZoom() < TRAIL_MIN_Z ? "Footpaths appear when you zoom in." : "",
+       `Woodland, ${LAYERS?.paths ? "footpaths, " : ""}roads, terrain and contours are mapped around Leeds only; use Satellite elsewhere.`].filter(Boolean).join(" ");
 }
 $("#layersBtn").onclick = () => { const box = $("#layerBox"); box.hidden = !box.hidden; $("#layersBtn").setAttribute("aria-expanded", !box.hidden); syncLayerBox(); };
 document.querySelectorAll('input[name="basemap"]').forEach(r => r.onchange = () => { S.base = r.value; S.show = { ...BASEMAPS[S.base].preset }; applyLayers(); syncLayerBox(); });
 Object.keys(OVERLAYS).forEach(k => $(`#ov-${k}`).onchange = (e) => { S.show[k] = e.target.checked; applyLayers(); syncLayerBox(); });
-map.on("moveend", () => { Object.values(rasters).forEach(r => r.update()); updateContours(); });
+map.on("moveend", () => { Object.values(rasters).forEach(r => r.update()); updateContours(); updateTrails(); });
+map.on("zoomend", () => { if (!$("#layerBox").hidden) syncLayerBox(); });
 applyLayers();
-fetch("layers/layers.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { LAYERS = m; Object.values(rasters).forEach(r => r.update()); updateContours(); } }).catch(() => {});
+fetch("layers/layers.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { LAYERS = m; Object.values(rasters).forEach(r => r.update()); updateContours(); updateTrails(); } }).catch(() => {});
 $("#leedsBtn").onclick = () => map.setView(LEEDS, 9);
 $("#fitBtn").onclick = () => { const f = filtered(); if (!f.length) return; map.fitBounds(L.latLngBounds(f.map(x => [x.lat, x.lng])).pad(0.2), { maxZoom: 15 }); };
 
@@ -679,12 +756,30 @@ map.on("click", (e) => { if (S.mode === "form") setDraftLocation([e.latlng.lat, 
 
 /* theme changes restyle canvas layers */
 const mq = matchMedia("(prefers-color-scheme: dark)");
-const restyle = () => { styleBase(); renderPins(); };
+const restyle = () => { styleBase(); renderPins(); trails.chunks.forEach(g => { g.scale = null; }); updateTrails(); };
 mq.addEventListener?.("change", restyle);
 new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 /* ---------- data ---------- */
 function setSync(state, text) { $("#sync").dataset.state = state; $("#syncText").textContent = text; }
+/* A spot is a place with dated observations:
+   { lat, lng, place, gridRef, notes, obs: [{ id, date, species, abundance, notes, photos, created }] }.
+   A find logged before spots existed reads as a spot with one observation. */
+const LEVEL = Object.fromEntries(ABUNDANCE.map((a, i) => [a, i]));
+function toSpot(id, d) {
+  if (!d || typeof d.lat !== "number" || typeof d.lng !== "number") return null;
+  if (Array.isArray(d.obs)) return { ...d, id, notes: d.notes || "", obs: d.obs.filter(o => o && o.date) };
+  if (!d.date) return null;
+  return { id, lat: d.lat, lng: d.lng, place: d.place || "", gridRef: d.gridRef || "", notes: "", created: d.created || 0, updated: d.updated || 0,
+    obs: [{ id: "o" + (d.created || 1), date: d.date, species: d.species || "", abundance: abundance(d.abundance), notes: d.notes || "", photos: d.photos || [], created: d.created || 0 }] };
+}
+const obsSorted = (s) => [...s.obs].sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+const lastObs = (s) => obsSorted(s)[0];
+const spotSpecies = (s) => [...new Set(obsSorted(s).map(o => o.species).filter(Boolean))];
+const spotName = (s) => s.place || nearestWood([s.lat, s.lng]) || fromLeeds([s.lat, s.lng]);
+const sortSpots = (list) => list.sort((a, b) => (lastObs(b)?.date || "").localeCompare(lastObs(a)?.date || "") || (b.created || 0) - (a.created || 0));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 /* Firestore keeps writes queued while offline and only resolves once the server has them.
@@ -719,6 +814,24 @@ function photoUrl(id) {
     }).catch(e => console.warn("photo", id, e)).finally(() => PHOTO_LOADING.delete(id));
   }
   return "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+}
+/* One-off move to spots: each find logged before spots existed becomes a spot (same id) with that find as
+   its first observation. The old finds collection is left untouched as a backup. Runs only against the
+   server, so an offline start can't mark it done early; meta/app.spotsFrom records that it has run. */
+async function migrateFinds(F, db, uid, spots) {
+  try {
+    const meta = F.doc(db, "users", uid, "meta", "app");
+    if ((await F.getDocFromServer(meta)).data()?.spotsFrom) return;
+    const [old, cur] = await Promise.all([F.getDocsFromServer(F.collection(db, "users", uid, "finds")), F.getDocsFromServer(spots)]);
+    const have = new Set(cur.docs.map(d => d.id));
+    for (const d of old.docs) {
+      if (have.has(d.id)) continue;
+      const sp = toSpot(d.id, d.data()); if (!sp) continue;
+      const { id, ...data } = sp;
+      await F.setDoc(F.doc(spots, d.id), data);
+    }
+    await F.setDoc(meta, { spotsFrom: Date.now() }, { merge: true });
+  } catch (e) { console.warn("Moving old finds to spots will retry next time:", e); }
 }
 async function signIn() {
   const { A, auth } = S.fb; S.authError = "";
@@ -759,10 +872,10 @@ async function connect() {
     let unsub = null;
     A.onAuthStateChanged(auth, (u) => {
       unsub?.(); unsub = null;
-      S.user = u; S.denied = false; S.finds = []; S.col = null; S.assets = null; PHOTOS.clear();
+      S.user = u; S.denied = false; S.spots = []; S.col = null; S.assets = null; PHOTOS.clear();
       if (!u) { S.ready = true; setSync("off", "Signed out"); renderPins(); render(); return; }
       S.ready = false; setSync("wait", "Loading…"); render();
-      const finds = F.collection(db, "users", u.uid, "finds");
+      const finds = F.collection(db, "users", u.uid, "spots");
       const photos = F.collection(db, "users", u.uid, "photos");
       S.col = {
         doc: (id) => ({ update: (d) => soft(F.updateDoc(F.doc(finds, id), d)), delete: () => soft(F.deleteDoc(F.doc(finds, id))) }),
@@ -772,9 +885,9 @@ async function connect() {
         upload: async (file) => { const data = await photoData(file); const ref = F.doc(photos); await soft(F.setDoc(ref, { data, created: Date.now() })); PHOTOS.set(ref.id, data); return { id: ref.id }; },
         delete: (id) => soft(F.deleteDoc(F.doc(photos, id))),
       };
+      migrateFinds(F, db, u.uid, finds);
       unsub = F.onSnapshot(finds, { includeMetadataChanges: true }, (snap) => {
-        S.finds = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => typeof f.lat === "number");
-        S.finds.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
+        S.spots = sortSpots(snap.docs.map(d => toSpot(d.id, d.data())).filter(Boolean));
         S.ready = true;
         const pending = snap.metadata.hasPendingWrites, cached = snap.metadata.fromCache;
         setSync(pending ? "wait" : cached ? "wait" : "live", pending ? (navigator.onLine ? "Saving…" : "Saved offline") : cached ? "Offline" : "Synced");
@@ -791,10 +904,12 @@ async function connect() {
   }
 }
 
-function filtered() {
+function filtering() { const { species, month, year } = S.filter; return !!(species || month || year); }
+function obsMatches(o) {
   const { species, month, year } = S.filter;
-  return S.finds.filter(f => (!species || f.species === species) && (!month || +f.date?.slice(5, 7) === +month) && (!year || f.date?.slice(0, 4) === year));
+  return (!species || o.species === species) && (!month || +o.date.slice(5, 7) === +month) && (!year || o.date.slice(0, 4) === year);
 }
+function filtered() { return filtering() ? S.spots.filter(s => s.obs.some(obsMatches)) : S.spots; }
 /* ---------- species picker: searchable list with a photo of each species ---------- */
 const ALIASES = { "Winter Chanterelle": "trumpet chanterelle yellowfoot funnel chanterelle", "Penny Bun (Cep)": "porcini king bolete", "Hedgehog Fungus": "wood hedgehog",
   "Chicken of the Woods": "sulphur shelf", "Hen of the Woods": "maitake", "Jelly Ear": "wood ear", "Velvet Shank": "enoki", "Dryad's Saddle": "pheasant back",
@@ -802,7 +917,7 @@ const ALIASES = { "Winter Chanterelle": "trumpet chanterelle yellowfoot funnel c
 const spImgSrc = (latin) => `species/${latin.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}.png`;
 const sp = { opts: [], active: -1 };
 function speciesOptions(q) {
-  const used = [...new Set(S.finds.map(f => f.species))].filter(n => n && !LATIN[n]);
+  const used = [...new Set(S.spots.flatMap(s => s.obs.map(o => o.species)))].filter(n => n && !LATIN[n]);
   const all = [...SPECIES.map(([n, l]) => ({ n, l })), ...used.map(n => ({ n, l: "" }))].sort((a, b) => a.n.localeCompare(b.n));
   const t = q.trim().toLowerCase();
   if (!t) return all;
@@ -851,13 +966,20 @@ function mushroomSvg(colour, cls = "") {
   const stem = "M9.2 13.7l-.6 6.6c-.1 1.2.8 2.1 2 2.1h2.8c1.2 0 2.1-.9 2-2.1l-.6-6.6Z";
   return `<svg class="mush ${cls}" viewBox="0 0 24 24" aria-hidden="true"><g class="halo"><path d="${stem}"/><path d="${cap}"/></g><path class="stem" d="${stem}"/><path class="cap" d="${cap}" style="fill:${colour}"/><path class="shine" d="M6.2 9.6c.6-2.5 2.5-4.3 4.9-4.8"/></svg>`;
 }
-function pinIcon(f, sel) { const s = sel ? 36 : 26; return L.divIcon({ className: "", html: mushroomSvg(speciesColour(f.species), "find-pin" + (sel ? " sel" : "")), iconSize: [s, s], iconAnchor: [s / 2, Math.round(s * 0.93)] }); }
+function spotColour(s) {
+  const sp = S.filter.species && spotSpecies(s).includes(S.filter.species) ? [S.filter.species] : spotSpecies(s);
+  return sp.length === 1 ? speciesColour(sp[0]) : sp.length ? "var(--moss)" : "var(--muted)";
+}
+function pinIcon(s, sel) { const z = sel ? 36 : 26; return L.divIcon({ className: "", html: mushroomSvg(spotColour(s), "find-pin" + (sel ? " sel" : "")), iconSize: [z, z], iconAnchor: [z / 2, Math.round(z * 0.93)] }); }
 function renderPins() {
   findLayer.clearLayers();
-  for (const f of filtered()) {
-    const sel = S.selected === f.id;
-    const m = L.marker([f.lat, f.lng], { icon: pinIcon(f, sel), title: `${f.species}, ${fmtDate(f.date)}`, zIndexOffset: sel ? 1000 : 0, riseOnHover: true });
-    m.on("click", () => { if (S.mode === "form") return; S.selected = f.id; S.mode = "detail"; S.tab = "finds"; renderPins(); render(); });
+  for (const s of filtered()) {
+    const sel = S.selected === s.id && !(S.mode === "form" && form?.mode === "new");
+    const m = L.marker([s.lat, s.lng], { icon: pinIcon(s, sel), title: `${spotName(s)}: ${spotSpecies(s).join(", ") || "nothing found yet"}`, zIndexOffset: sel ? 1000 : 0, riseOnHover: true });
+    m.on("click", () => {
+      if (S.mode === "form") { if (form?.mode === "new") useSpot(s.id); return; }
+      S.selected = s.id; S.mode = "detail"; S.tab = "finds"; renderPins(); render();
+    });
     m.addTo(findLayer);
   }
 }
@@ -867,14 +989,14 @@ const view = $("#view");
 function setTab(t) { S.tab = t; if (S.mode !== "form") S.mode = t === "finds" && S.selected ? S.mode : "list"; $("#tabFinds").setAttribute("aria-selected", t === "finds"); $("#tabStats").setAttribute("aria-selected", t === "stats"); render(); }
 $("#tabFinds").onclick = () => { if (S.mode === "form") return; S.mode = "list"; setTab("finds"); };
 $("#tabStats").onclick = () => { if (S.mode === "form") return; S.mode = "list"; setTab("stats"); };
-$("#addBtn").onclick = () => openForm(null);
+$("#addBtn").onclick = () => openForm("new");
 
 function render() {
   acctBadge();
   $("#tabFinds").setAttribute("aria-selected", S.tab === "finds");
   $("#tabStats").setAttribute("aria-selected", S.tab === "stats");
   $("#addBtn").disabled = S.mode === "form" || !S.col;
-  $("#hint").hidden = S.mode !== "form";
+  $("#hint").hidden = S.mode !== "form" || !form?.locate;
   if (S.mode === "form") return;
   if (S.mode === "account") return renderAccount();
   if (S.mode === "detail" && S.selected) return renderDetail();
@@ -883,8 +1005,9 @@ function render() {
 }
 
 function filterBar() {
-  const species = [...new Set(S.finds.map(f => f.species))].sort();
-  const years = [...new Set(S.finds.map(f => f.date?.slice(0, 4)).filter(Boolean))].sort().reverse();
+  const all = S.spots.flatMap(s => s.obs);
+  const species = [...new Set(all.map(o => o.species).filter(Boolean))].sort();
+  const years = [...new Set(all.map(o => o.date.slice(0, 4)).filter(Boolean))].sort().reverse();
   return `<div class="filters">
     <label class="field"><span>Species</span><select id="fSpecies"><option value="">All species</option>${species.map(s => `<option ${s === S.filter.species ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
     <label class="field"><span>Month</span><select id="fMonth"><option value="">Any month</option>${MONTHS.map((m, i) => `<option value="${i+1}" ${String(i+1) === String(S.filter.month) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
@@ -897,7 +1020,7 @@ function bindFilters() {
 }
 
 function renderList() {
-  if (!S.ready) { view.innerHTML = `<p class="summary">Loading your finds…</p>`; return; }
+  if (!S.ready) { view.innerHTML = `<p class="summary">Loading your spots…</p>`; return; }
   if (!S.col) {
     if (S.setup) view.innerHTML = `<div class="notice warn"><b>Almost there: Firebase isn't connected yet.</b> Paste your Firebase web config into <span class="mono">config.js</span> (see README.md), then reload.</div>`;
     else if (S.loadError) view.innerHTML = `<div class="notice warn"><b>Couldn't reach the sign-in service.</b> Check your connection and reload. The map still works offline.</div>`;
@@ -916,68 +1039,137 @@ function renderList() {
     }
     return;
   }
-  if (!S.finds.length) {
-    view.innerHTML = `<div class="empty"><h3>No finds logged yet</h3>
-      <p>Your finds will appear here and as pins on the map, coloured by species.</p>
-      <p>Tap <b>+ Log find</b>, then tap the spot on the map, use your location, or pick a photo that has GPS in it. Add the species, date, how many you found, notes and photos.</p>
+  if (!S.spots.length) {
+    view.innerHTML = `<div class="empty"><h3>No spots yet</h3>
+      <p>A spot is a place you forage. Log a find to create one, then add an observation each time you go back, including visits when nothing's fruiting, to follow how it flushes through the season.</p>
+      <p>Tap <b>+ Log find</b>, then tap the spot on the map, use your location, or pick a photo that has GPS in it.</p>
       <div class="row"><button class="btn primary" id="emptyAdd">+ Log find</button></div></div>`;
-    $("#emptyAdd").onclick = () => openForm(null);
+    $("#emptyAdd").onclick = () => openForm("new");
     return;
   }
   const list = filtered();
-  const sp = new Set(list.map(f => f.species)).size;
+  const nObs = list.reduce((n, s) => n + s.obs.filter(obsMatches).length, 0);
   view.innerHTML = `${filterBar()}
-    <div class="summary">${list.length} find${list.length === 1 ? "" : "s"} of ${sp} species${list.length !== S.finds.length ? ` (of ${S.finds.length} in total)` : ""}</div>
-    <div class="list">${list.map(f => `
-      <button class="item" data-id="${esc(f.id)}" ${S.selected === f.id ? 'aria-current="true"' : ""}>
-        <span class="swatch" style="background:${speciesColour(f.species)}"></span>
-        <span><span class="sp">${esc(f.species)}</span><br><span class="meta">${esc(f.place || nearestWood([f.lat, f.lng]) || fromLeeds([f.lat, f.lng]))}${f.abundance ? " · " + esc(abundance(f.abundance)) : ""}${f.photos?.length ? ` · ${f.photos.length} photo${f.photos.length > 1 ? "s" : ""}` : ""}</span></span>
-        <span class="date">${esc(fmtDate(f.date))}</span>
-      </button>`).join("") || `<p class="summary">No finds match these filters.</p>`}</div>`;
+    <div class="summary">${plural(list.length, "spot")} · ${plural(nObs, "observation")}${list.length !== S.spots.length ? ` (of ${S.spots.length} spots)` : ""}</div>
+    <div class="list">${list.map(s => { const sp = spotSpecies(s), last = lastObs(s); return `
+      <button class="item" data-id="${esc(s.id)}" ${S.selected === s.id ? 'aria-current="true"' : ""}>
+        <span class="dots">${(sp.length ? sp.slice(0, 3) : [""]).map(n => `<span class="swatch" style="background:${n ? speciesColour(n) : "var(--line)"}"></span>`).join("")}</span>
+        <span><span class="sp">${esc(spotName(s))}</span><br><span class="meta">${esc(sp.join(", ") || "Nothing found yet")} · ${plural(s.obs.length, "observation")}</span></span>
+        <span class="date">${esc(fmtDate(last?.date))}${last?.abundance ? `<br><span class="ab">${esc(last.abundance)}</span>` : ""}</span>
+      </button>`; }).join("") || `<p class="summary">No spots match these filters.</p>`}</div>`;
   bindFilters();
-  view.querySelectorAll(".item").forEach(el => el.onclick = () => selectFind(el.dataset.id, true));
+  view.querySelectorAll(".item").forEach(el => el.onclick = () => selectSpot(el.dataset.id, true));
 }
-function selectFind(id, fly) {
-  const f = S.finds.find(x => x.id === id); if (!f) return;
+function selectSpot(id, fly) {
+  const s = S.spots.find(x => x.id === id); if (!s) return;
   S.selected = id; S.mode = "detail"; renderPins(); render();
-  if (fly) map.flyTo([f.lat, f.lng], Math.max(map.getZoom(), 14), { duration: 0.6 });
+  if (fly) map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 14), { duration: 0.6 });
 }
 
+/* Season chart: one small panel per species, abundance (None to Exceptional) across the year. */
+function seasonChart(s, year) {
+  const obs = s.obs.filter(o => o.date.startsWith(year) && o.abundance in LEVEL).sort((a, b) => a.date.localeCompare(b.date));
+  if (!obs.length) return `<p class="summary">No abundance recorded in ${esc(year)}.</p>`;
+  let lanes = [...new Set(obs.map(o => o.species).filter(Boolean))];
+  if (!lanes.length) lanes = [""];
+  const W = 340, PL = 40, PR = 8, TT = 16, PAD = 8, LH = 42, GAP = 10, AX = 14;
+  const laneH = TT + PAD * 2 + LH, H = lanes.length * (laneH + GAP) - GAP + AX;
+  const y0 = Date.UTC(+year, 0, 1), days = (Date.UTC(+year + 1, 0, 1) - y0) / 864e5;
+  const X = (d) => PL + ((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - y0) / 864e5 + 0.5) / days * (W - PL - PR);
+  const LABEL = ["None", "Few", "Good", "Exc."];
+  let g = "";
+  for (let m = 1; m < 12; m++) { const xm = X(`${year}-${String(m + 1).padStart(2, "0")}-01`).toFixed(1); g += `<line x1="${xm}" x2="${xm}" y1="0" y2="${H - AX}" class="mg"/>`; }
+  const t = today();
+  if (t.startsWith(year)) { const xt = X(t).toFixed(1); g += `<line x1="${xt}" x2="${xt}" y1="0" y2="${H - AX}" class="today"/>`; }
+  lanes.forEach((name, li) => {
+    const top = li * (laneH + GAP), base = top + TT + PAD;
+    const Y = (l) => (base + LH - l * (LH / 3)).toFixed(1);
+    const col = name ? speciesColour(name) : "var(--muted)";
+    g += name ? `<circle cx="${PL + 4}" cy="${top + 7}" r="4" fill="${col}"/><text x="${PL + 12}" y="${top + 11}" class="lt">${esc(name)}</text>`
+      : `<text x="${PL}" y="${top + 11}" class="lt">Nothing fruiting</text>`;
+    for (let l = 0; l < 4; l++) g += `<line x1="${PL}" x2="${W - PR}" y1="${Y(l)}" y2="${Y(l)}" class="gl"/><text x="${PL - 6}" y="${+Y(l) + 3}" class="yl">${LABEL[l]}</text>`;
+    // a "nothing fruiting" visit counts as None for every species at the spot
+    const pts = obs.filter(o => !o.species || o.species === name);
+    if (pts.length > 1) g += `<polyline points="${pts.map(o => `${X(o.date).toFixed(1)},${Y(LEVEL[o.abundance])}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" opacity="0.5"/>`;
+    for (const o of pts) {
+      const x = X(o.date).toFixed(1), y = Y(LEVEL[o.abundance]), none = LEVEL[o.abundance] === 0, c = o.species ? col : "var(--muted)";
+      g += `<g class="pt" data-oid="${esc(o.id)}"><title>${esc(fmtDate(o.date))}: ${esc(o.species || "nothing fruiting")}, ${esc(o.abundance)}</title>`
+        + `<circle cx="${x}" cy="${y}" r="11" fill="transparent"/><circle cx="${x}" cy="${y}" r="4.5" fill="${none ? "var(--surface)" : c}" stroke="${none ? c : "var(--surface)"}" stroke-width="2"/></g>`;
+    }
+  });
+  for (let m = 0; m < 12; m++) g += `<text x="${X(`${year}-${String(m + 1).padStart(2, "0")}-15`).toFixed(1)}" y="${H - 2}" class="ml">${MONTHS[m][0]}</text>`;
+  return `<figure class="season"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Abundance through ${esc(year)} for ${esc(lanes.filter(Boolean).join(", ") || "this spot")}. Details are in the observations list below.">${g}</svg>
+    <figcaption class="summary">Each dot is a visit; hollow means none found.${t.startsWith(year) ? " Dashed line: today." : ""} Tap a dot to see that visit.</figcaption></figure>`;
+}
+function obsRow(s, o) {
+  return `<div class="obs" id="obs-${esc(o.id)}">
+    <div class="obshead"><span class="obsdate">${esc(fmtDate(o.date))}</span>
+      <span class="obssp">${o.species ? `<span class="swatch" style="background:${speciesColour(o.species)}"></span>${esc(o.species)}` : "Nothing fruiting"}</span>
+      ${o.abundance ? `<span class="lvl">${esc(o.abundance)}</span>` : ""}</div>
+    ${o.notes ? `<div class="notes">${esc(o.notes)}</div>` : ""}
+    ${o.photos?.length ? `<div class="photos">${o.photos.map(p => `<figure><img src="${photoUrl(p)}" data-pid="${esc(p)}" alt="Photo of ${esc(o.species || "the spot")}"></figure>`).join("")}</div>` : ""}
+    <div class="row obsact"><button class="btn small" data-edit="${esc(o.id)}">Edit</button>${s.obs.length > 1 ? `<button class="btn small danger" data-del="${esc(o.id)}">Delete</button>` : ""}</div>
+  </div>`;
+}
 function renderDetail() {
-  const f = S.finds.find(x => x.id === S.selected);
-  if (!f) { S.mode = "list"; S.selected = null; return render(); }
-  const gr = OSGB.gridRef(f.lat, f.lng, 10);
-  const latin = LATIN[f.species];
+  const s = S.spots.find(x => x.id === S.selected);
+  if (!s) { S.mode = "list"; S.selected = null; return render(); }
+  const gr = OSGB.gridRef(s.lat, s.lng, 10), sp = spotSpecies(s), obs = obsSorted(s);
+  const years = [...new Set(obs.map(o => o.date.slice(0, 4)))].sort().reverse();
+  if (!years.includes(S.chartYear)) S.chartYear = years[0];
   view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
-    <div class="row"><button class="btn small" id="back">← All finds</button></div>
-    <div><h2>${esc(f.species)}</h2>${latin ? `<div class="latin">${esc(latin)}</div>` : ""}</div>
+    <div class="row"><button class="btn small" id="back">← All spots</button></div>
+    <div><h2>${esc(spotName(s))}</h2><div class="summary">${esc(sp.join(" · ") || "Nothing found yet")}</div></div>
+    ${s.notes ? `<div class="notes">${esc(s.notes)}</div>` : ""}
+    <div class="row"><button class="btn primary" id="addObs">+ Add observation</button></div>
+    ${years.length ? `<div class="row" style="justify-content:space-between"><h3 class="sec">Season ${years.length === 1 ? esc(years[0]) : ""}</h3>
+      ${years.length > 1 ? `<div class="row">${years.map(y => `<button class="btn small" data-year="${y}" aria-pressed="${y === S.chartYear}">${y}</button>`).join("")}</div>` : ""}</div>
+    ${seasonChart(s, S.chartYear)}` : ""}
+    <h3 class="sec">Observations</h3>
+    <div class="obslist">${obs.map(o => obsRow(s, o)).join("")}</div>
+    <h3 class="sec">Location</h3>
     <dl class="facts">
-      <dt>Found</dt><dd>${esc(fmtDate(f.date))}</dd>
-      ${f.abundance ? `<dt>Abundance</dt><dd>${esc(abundance(f.abundance))}</dd>` : ""}
-      ${f.place || nearestWood([f.lat, f.lng]) ? `<dt>Place</dt><dd>${esc(f.place || nearestWood([f.lat, f.lng]))}</dd>` : ""}
       <dt>Grid ref</dt><dd class="mono">${esc(gr || "Outside GB grid")}</dd>
-      <dt>Lat, long</dt><dd class="mono">${f.lat.toFixed(5)}, ${f.lng.toFixed(5)} <button class="btn small" id="copyLL" style="margin-left:4px">Copy</button></dd>
-      <dt>From Leeds</dt><dd>${esc(fromLeeds([f.lat, f.lng]))}</dd>
+      <dt>Lat, long</dt><dd class="mono">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)} <button class="btn small" id="copyLL" style="margin-left:4px">Copy</button></dd>
+      <dt>From Leeds</dt><dd>${esc(fromLeeds([s.lat, s.lng]))}</dd>
     </dl>
-    ${f.notes ? `<div class="notes">${esc(f.notes)}</div>` : ""}
-    ${f.photos?.length ? `<div class="photos">${f.photos.map(p => `<figure><img src="${photoUrl(p)}" data-pid="${esc(p)}" alt="Photo of ${esc(f.species)}"></figure>`).join("")}</div>` : ""}
     <div class="row">
-      <a class="btn small" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}" target="_blank" rel="noopener">Directions</a>
-      <a class="btn small" href="https://explore.osmaps.com/pin?lat=${f.lat}&lon=${f.lng}&zoom=16" target="_blank" rel="noopener">Open in OS Maps</a>
+      <a class="btn small" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noopener">Directions</a>
+      <a class="btn small" href="https://explore.osmaps.com/pin?lat=${s.lat}&lon=${s.lng}&zoom=16" target="_blank" rel="noopener">Open in OS Maps</a>
     </div>
-    <div class="row" id="actions"><button class="btn" id="editBtn">Edit</button><button class="btn danger" id="delBtn">Delete</button></div>
+    <div class="row" id="actions"><button class="btn" id="editSpot">Edit spot</button><button class="btn danger" id="delSpot">Delete spot</button></div>
   </div>`;
   $("#back").onclick = () => { S.mode = "list"; S.selected = null; renderPins(); render(); };
-  $("#copyLL").onclick = async (e) => { const t = `${f.lat.toFixed(5)}, ${f.lng.toFixed(5)}`; try { await navigator.clipboard.writeText(t); e.target.textContent = "Copied"; } catch { e.target.textContent = t; } };
-  $("#editBtn").onclick = () => openForm(f);
-  $("#delBtn").onclick = () => {
-    $("#actions").innerHTML = `<span>Delete this find and its photos?</span><button class="btn danger solid" id="delYes">Delete</button><button class="btn" id="delNo">Keep</button>`;
+  $("#addObs").onclick = () => openForm("add", s);
+  $("#editSpot").onclick = () => openForm("spot", s);
+  $("#copyLL").onclick = async (e) => { const t = `${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`; try { await navigator.clipboard.writeText(t); e.target.textContent = "Copied"; } catch { e.target.textContent = t; } };
+  view.querySelectorAll("[data-year]").forEach(b => b.onclick = () => { S.chartYear = b.dataset.year; renderDetail(); });
+  view.querySelectorAll(".season .pt").forEach(p => p.onclick = () => {
+    const row = $(`#obs-${CSS.escape(p.dataset.oid)}`); if (!row) return;
+    row.scrollIntoView({ behavior: "smooth", block: "center" }); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+  });
+  view.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openForm("edit", s, s.obs.find(o => o.id === b.dataset.edit)));
+  view.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const o = s.obs.find(x => x.id === b.dataset.del), act = b.closest(".obsact");
+    act.innerHTML = `<span>Delete this observation${o.photos?.length ? " and its photos" : ""}?</span><button class="btn small danger solid" data-yes>Delete</button><button class="btn small" data-no>Keep</button>`;
+    act.querySelector("[data-no]").onclick = renderDetail;
+    act.querySelector("[data-yes]").onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        await S.col.doc(s.id).update({ obs: s.obs.filter(x => x.id !== o.id), updated: Date.now() });
+        for (const p of o.photos || []) { try { await S.assets?.delete(p); } catch {} }
+      } catch (ex) { act.innerHTML = `<span class="summary" style="color:var(--danger)">Couldn't delete: ${esc(ex.message || ex.code)}. Try again.</span>`; }
+    };
+  });
+  $("#delSpot").onclick = () => {
+    const photos = s.obs.flatMap(o => o.photos || []);
+    $("#actions").innerHTML = `<span>Delete this spot, its ${plural(s.obs.length, "observation")}${photos.length ? " and their photos" : ""}?</span><button class="btn danger solid" id="delYes">Delete</button><button class="btn" id="delNo">Keep</button>`;
     $("#delNo").onclick = renderDetail;
     $("#delYes").onclick = async () => {
       $("#delYes").disabled = true;
       try {
-        await S.col.doc(f.id).delete();
-        for (const p of f.photos || []) { try { await S.assets?.delete(p); } catch {} }
+        await S.col.doc(s.id).delete();
+        for (const p of photos) { try { await S.assets?.delete(p); } catch {} }
         S.selected = null; S.mode = "list"; render();
       } catch (e) { $("#actions").innerHTML = `<span class="summary" style="color:var(--danger)">Couldn't delete: ${esc(e.message || e.code)}. Try again.</span>`; }
     };
@@ -990,107 +1182,157 @@ function renderAccount() {
   if (!S.user) { S.mode = "list"; return render(); }
   view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
     <button class="btn small" id="back" style="align-self:flex-start">← Back</button>
-    <div><h3 style="margin:0 0 4px">Account</h3><p class="summary">Signed in as ${esc(S.user.email || S.user.displayName || "you")}. ${S.finds.length} find${S.finds.length === 1 ? "" : "s"} stored.</p></div>
+    <div><h3 style="margin:0 0 4px">Account</h3><p class="summary">Signed in as ${esc(S.user.email || S.user.displayName || "you")}. ${plural(S.spots.length, "spot")} and ${plural(S.spots.reduce((n, s) => n + s.obs.length, 0), "observation")} stored.</p></div>
     <div class="row"><button class="btn" id="exportBtn">Download a backup (JSON)</button><button class="btn danger" id="signOutBtn">Sign out</button></div>
   </div>`;
   $("#back").onclick = () => { S.mode = "list"; render(); };
   $("#signOutBtn").onclick = signOut;
   $("#exportBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), finds: S.finds }, null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), spots: S.spots }, null, 1)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `foray-log-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 }
 function renderStats() {
-  if (!S.finds.length) { view.innerHTML = `<div class="empty"><h3>Seasons fill in as you log</h3><p>This tab shows which months each species turns up, and your most logged species.</p></div>`; return; }
-  const list = filtered();
-  const byMonth = Array(12).fill(0); list.forEach(f => byMonth[+f.date.slice(5, 7) - 1]++);
+  if (!S.spots.length) { view.innerHTML = `<div class="empty"><h3>Seasons fill in as you log</h3><p>This tab shows which months each species turns up, and your most logged species.</p></div>`; return; }
+  const spots = filtered();
+  const obs = spots.flatMap(s => s.obs.filter(obsMatches).map(o => ({ ...o, spot: s.id })));
+  const hits = obs.filter(o => o.species && LEVEL[o.abundance] !== 0);
+  const byMonth = Array(12).fill(0); hits.forEach(o => byMonth[+o.date.slice(5, 7) - 1]++);
   const max = Math.max(1, ...byMonth);
-  const bySp = {}; list.forEach(f => { (bySp[f.species] ||= { n: 0, months: new Set(), places: new Set() }); bySp[f.species].n++; bySp[f.species].months.add(+f.date.slice(5, 7)); bySp[f.species].places.add(f.place || OSGB.gridRef(f.lat, f.lng, 4)); });
+  const bySp = {}; hits.forEach(o => { (bySp[o.species] ||= { n: 0, months: new Set(), spots: new Set() }); bySp[o.species].n++; bySp[o.species].months.add(+o.date.slice(5, 7)); bySp[o.species].spots.add(o.spot); });
   const sps = Object.entries(bySp).sort((a, b) => b[1].n - a[1].n);
   const top = sps[0]?.[1].n || 1;
-  const spots = new Set(list.map(f => OSGB.gridRef(f.lat, f.lng, 4))).size;
   view.innerHTML = `${filterBar()}<div class="stats" style="display:flex;flex-direction:column;gap:14px">
-    <div class="kpis"><div class="kpi"><b>${list.length}</b><span>Finds</span></div><div class="kpi"><b>${sps.length}</b><span>Species</span></div><div class="kpi" title="Distinct 1 km grid squares"><b>${spots}</b><span>1 km squares</span></div></div>
+    <div class="kpis"><div class="kpi"><b>${spots.length}</b><span>Spots</span></div><div class="kpi"><b>${obs.length}</b><span>Observations</span></div><div class="kpi"><b>${sps.length}</b><span>Species</span></div></div>
     <h3 class="sec">Finds by month</h3>
-    <div><div class="bars">${byMonth.map((n, i) => `<div class="b ${n ? "" : "zero"}" style="height:${n ? Math.max(4, n/max*100) : 2}%" title="${MONTHS[i]}: ${n}"></div>`).join("")}</div>
+    <div><div class="bars">${byMonth.map((n, i) => `<div class="b ${n ? "" : "zero"}" style="height:${n ? Math.max(4, n/max*100) : 2}%" title="${MONTHS[i]}: ${n} observation${n === 1 ? "" : "s"} with something found"></div>`).join("")}</div>
     <div class="barlabels">${MONTHS.map(m => `<span>${m[0]}</span>`).join("")}</div></div>
     <h3 class="sec">By species</h3>
     <div class="splist">${sps.map(([name, d]) => `<div class="sprow"><span class="swatch" style="background:${speciesColour(name)}"></span><span>${esc(name)}</span><span class="mono">${d.n}</span>
       <div class="track"><div class="fill" style="width:${d.n/top*100}%;background:${speciesColour(name)}"></div></div>
-      <div class="months">${[...d.months].sort((a, b) => a - b).map(m => MONTHS[m-1]).join(", ")} · ${d.places.size} spot${d.places.size > 1 ? "s" : ""}</div></div>`).join("")}</div>
+      <div class="months">${[...d.months].sort((a, b) => a - b).map(m => MONTHS[m-1]).join(", ")} · ${plural(d.spots.size, "spot")}</div></div>`).join("")}</div>
   </div>`;
   bindFilters();
 }
 
-/* ---------- log / edit form ---------- */
-let form = null;
-function openForm(f) {
+/* ---------- forms ----------
+   new:  log a find, as a new spot or added to one of your spots nearby
+   add:  a new observation at a known spot     edit: change an observation
+   spot: move a spot or change its description */
+const NEAR_KM = 0.05;
+function openForm(mode = "new", spot = null, ob = null) {
   S.mode = "form"; S.tab = "finds";
-  form = { editing: f?.id || null, ll: f ? [f.lat, f.lng] : null, source: f ? "saved" : null, keep: [...(f?.photos || [])], removed: [], newPhotos: [], place: f?.place || "" };
-  const hint = $("#hint"); hint.textContent = "Tap the map where you found it"; hint.hidden = false;
+  const locate = mode === "new" || mode === "spot";
+  form = { mode, locate, spotId: spot?.id || null, obsId: ob?.id || null, attach: null, near: null, dateTouched: !!ob,
+    ll: spot ? [spot.lat, spot.lng] : null, source: spot ? "saved" : null, place: spot?.place || "", keep: [...(ob?.photos || [])], removed: [], newPhotos: [] };
+  const hint = $("#hint"); hint.textContent = mode === "new" ? "Tap the map where you found it, or tap one of your spots" : "Tap the map or drag the pin to move the spot";
+  const title = { new: "Log a find", add: "Add observation", edit: "Edit observation", spot: "Edit spot" }[mode];
+  const species = ob ? ob.species : mode === "add" ? spotSpecies(spot)[0] || "" : "";
   view.innerHTML = `<form class="form" id="findForm" novalidate>
-    <h2>${f ? "Edit find" : "Log a find"}</h2>
-    <div class="locbox">
+    <div><h2>${title}</h2>${spot && mode !== "spot" ? `<div class="summary">${esc(spotName(spot))}</div>` : ""}</div>
+    ${locate ? `<div class="locbox">
       <div class="where" id="locWhere">No location yet</div>
-      <div class="msg" id="locMsg">Tap the map, or use one of these:</div>
+      <div class="msg" id="locMsg">${mode === "new" ? "Tap the map or one of your spots, or use one of these:" : "Tap the map or drag the pin, or use one of these:"}</div>
       <div class="row"><button type="button" class="btn small" id="gpsBtn">Use my location</button>
         <label class="btn small" for="exifIn">From a photo's GPS</label><input type="file" id="exifIn" accept="image/*" hidden></div>
       <div class="row"><input type="text" id="coordIn" placeholder="Grid ref (SE 2934 3366) or lat, long" style="flex:1"><button type="button" class="btn small" id="coordBtn">Set</button></div>
-    </div>
-    <div class="field"><span id="spLbl">Species</span><div class="spbox">
-      <input type="text" id="spIn" role="combobox" aria-labelledby="spLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="spList" autocomplete="off" required placeholder="e.g. Chanterelle" value="${esc(f?.species || "")}">
+      <div id="nearBox" hidden></div>
+    </div>` : ""}
+    ${mode !== "spot" ? `<div class="field"><span id="spLbl">Species</span><div class="spbox">
+      <input type="text" id="spIn" role="combobox" aria-labelledby="spLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="spList" autocomplete="off" placeholder="e.g. Chanterelle" value="${esc(species)}">
       <div class="spdrop" id="spDrop" hidden><ul class="splist" id="spList" role="listbox" aria-labelledby="spLbl"></ul>
         <div class="spfoot">Photos from Wikimedia Commons · <a href="species/credits.html" target="_blank" rel="noopener">credits</a></div></div>
     </div></div>
     <div class="two">
-      <label class="field"><span>Date found</span><input type="date" id="dateIn" required value="${esc(f?.date || today())}" max="${today()}"></label>
-      <label class="field"><span>Abundance</span><select id="abIn"><option value="">Not recorded</option>${ABUNDANCE.map(a => `<option ${a === abundance(f?.abundance) ? "selected" : ""}>${a}</option>`).join("")}</select></label>
+      <label class="field"><span>Date</span><input type="date" id="dateIn" required value="${esc(ob?.date || today())}" max="${today()}"></label>
+      <label class="field"><span>Abundance</span><select id="abIn"><option value="">Not recorded</option>${ABUNDANCE.map(a => `<option ${a === abundance(ob?.abundance) ? "selected" : ""}>${a}</option>`).join("")}</select></label>
     </div>
-    <label class="field"><span>Notes</span><textarea id="notesIn" placeholder="Habitat, host tree, condition, what you picked…">${esc(f?.notes || "")}</textarea></label>
+    <div class="summary" id="noneHint" hidden>Nothing fruiting? Choose “None found” and leave the species blank.</div>
+    <label class="field"><span>Notes on this visit</span><textarea id="notesIn" placeholder="Condition, size, what you picked…">${esc(ob?.notes || "")}</textarea></label>
     <div class="field"><span>Photos</span>
       <div class="photos" id="photoGrid"></div>
       <div class="row"><label class="btn small" for="photoIn">Add photos</label><input type="file" id="photoIn" accept="image/*" multiple hidden>${S.assets ? "" : `<span class="summary">Sign in to add photos.</span>`}</div>
-    </div>
+    </div>` : ""}
+    <label class="field" id="spotNotesField" ${mode === "new" || mode === "spot" ? "" : "hidden"}><span>Spot description</span><textarea id="spotNotesIn" placeholder="How to find it, host trees, anything that stays the same between visits">${esc(mode === "spot" ? spot?.notes || "" : "")}</textarea></label>
     <div class="msg" id="formErr" style="color:var(--danger)"></div>
-    <div class="row"><button class="btn primary" type="submit" id="saveBtn">${f ? "Save changes" : "Save find"}</button><button class="btn" type="button" id="cancelBtn">Cancel</button></div>
+    <div class="row"><button class="btn primary" type="submit" id="saveBtn">Save</button><button class="btn" type="button" id="cancelBtn">Cancel</button></div>
   </form>`;
-  bindSpecies();
-  if (form.ll) setDraftLocation(form.ll, "saved");
-  renderPhotoGrid();
+  if (mode !== "spot") {
+    bindSpecies();
+    renderPhotoGrid();
+    $("#dateIn").onchange = () => { form.dateTouched = true; };
+    $("#abIn").onchange = () => { $("#noneHint").hidden = $("#abIn").value !== "None found" || !!$("#spIn").value.trim(); };
+    $("#photoIn").onchange = async (e) => {
+      const files = [...e.target.files]; e.target.value = "";
+      for (const file of files) {
+        const ex = await readExif(file); if (!ex) continue;
+        if (ex.ll && form.mode === "new" && !form.ll) setDraftLocation(ex.ll, "photo");
+        if (ex.date && !form.dateTouched) $("#dateIn").value = ex.date;
+        if (ex.ll || ex.date) break;
+      }
+      addPhotos(files);
+    };
+  }
+  if (locate) {
+    if (form.ll) setDraftLocation(form.ll, "saved");
+    $("#gpsBtn").onclick = useGps;
+    $("#coordBtn").onclick = () => { const ll = parseCoords($("#coordIn").value); if (ll) setDraftLocation(ll, "typed"); else locMsg("Couldn't read that. Try a grid ref like SE 2934 3366 or 53.80, -1.55.", true); };
+    $("#coordIn").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("#coordBtn").click(); } };
+    $("#exifIn").onchange = async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const ex = await readExif(file);
+      if (ex?.ll) { setDraftLocation(ex.ll, "photo"); if (form.mode !== "spot") { if (ex.date && !form.dateTouched) $("#dateIn").value = ex.date; addPhotos([file]); } }
+      else locMsg("That photo has no GPS data. Your phone may strip location when sharing; tap the map instead.", true);
+      e.target.value = "";
+    };
+  }
   $("#cancelBtn").onclick = closeForm;
-  $("#gpsBtn").onclick = useGps;
-  $("#coordBtn").onclick = () => { const ll = parseCoords($("#coordIn").value); if (ll) setDraftLocation(ll, "typed"); else locMsg("Couldn't read that. Try a grid ref like SE 2934 3366 or 53.80, -1.55.", true); };
-  $("#coordIn").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("#coordBtn").click(); } };
-  $("#exifIn").onchange = async (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    const ex = await readExif(file);
-    if (ex?.ll) { setDraftLocation(ex.ll, "photo"); if (ex.date && !f) $("#dateIn").value = ex.date; addPhotos([file]); }
-    else locMsg("That photo has no GPS data. Your phone may strip location when sharing; tap the map instead.", true);
-    e.target.value = "";
-  };
-  $("#photoIn").onchange = async (e) => {
-    const files = [...e.target.files]; e.target.value = "";
-    if (!form.ll || !form.editing) for (const file of files) { const ex = await readExif(file); if (ex?.ll && !form.ll) { setDraftLocation(ex.ll, "photo"); if (ex.date && !form.editing) $("#dateIn").value = ex.date; break; } }
-    addPhotos(files);
-  };
   $("#findForm").onsubmit = saveForm;
-  render();
+  renderPins(); render();
 }
 function locMsg(t, err) { const m = $("#locMsg"); if (m) { m.textContent = t; m.classList.toggle("err", !!err); } }
-function setDraftLocation(ll, source) {
-  if (!form) return;
+function setDraftLocation(ll, source, spotId) {
+  if (!form?.locate) return;
   form.ll = ll; form.source = source;
   if (!draftMarker) {
-    draftMarker = L.marker(ll, { draggable: true, icon: L.divIcon({ className: "", html: `<div class="draft-pin"></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 2000 }).addTo(map);
+    draftMarker = L.marker(ll, { draggable: true, icon: L.divIcon({ className: "", html: mushroomSvg("var(--chanterelle)", "find-pin sel"), iconSize: [36, 36], iconAnchor: [18, 33] }), zIndexOffset: 2000 }).addTo(map);
     draftMarker.on("dragend", () => { const p = draftMarker.getLatLng(); setDraftLocation([p.lat, p.lng], "map"); });
   } else draftMarker.setLatLng(ll);
-  // A saved find keeps its place name until it's moved.
+  // A saved spot keeps its place name until it's moved.
   if (source !== "saved" || !form.place) form.place = nearestWood(ll);
   const gr = esc(OSGB.gridRef(ll[0], ll[1], 8) || ll.map(n => n.toFixed(5)).join(", "));
   $("#locWhere").innerHTML = form.place ? `${esc(form.place)} · <span class="mono">${gr}</span>` : `<span class="mono">${gr}</span> · ${esc(fromLeeds(ll))}`;
-  locMsg(({ map: "Placed on the map. Drag the pin to fine-tune.", gps: "Set from your location. Drag the pin to fine-tune.", photo: "Set from the photo's GPS. Drag the pin to fine-tune.", typed: "Set from the coordinates. Drag the pin to fine-tune.", saved: "Saved location. Tap the map or drag the pin to move it." })[source], false);
+  locMsg(({ map: "Placed on the map. Drag the pin to fine-tune.", gps: "Set from your location. Drag the pin to fine-tune.", photo: "Set from the photo's GPS. Drag the pin to fine-tune.", typed: "Set from the coordinates. Drag the pin to fine-tune.", saved: "Saved location. Tap the map or drag the pin to move it.", spot: "This is one of your spots. Tap elsewhere for a new one." })[source], false);
+  if (form.mode === "new") updateNear(ll, spotId);
   if (!map.getBounds().pad(-0.1).contains(ll)) map.setView(ll, Math.max(map.getZoom(), 14));
+}
+function useSpot(id) { const s = S.spots.find(x => x.id === id); if (s) setDraftLocation([s.lat, s.lng], "spot", id); }
+/* Logging within about 50 m of one of your spots offers to add the find to it. */
+function updateNear(ll, spotId) {
+  const box = $("#nearBox"); if (!box) return;
+  let best = null, bd = Infinity;
+  if (spotId) { best = S.spots.find(s => s.id === spotId); bd = 0; }
+  else for (const s of S.spots) { const d = distKm(ll, [s.lat, s.lng]); if (d < bd) { bd = d; best = s; } }
+  form.near = best && bd <= NEAR_KM ? best : null;
+  form.attach = form.near?.id || null;
+  if (!form.near) { box.hidden = true; box.innerHTML = ""; }
+  else {
+    const sp = spotSpecies(best);
+    box.hidden = false;
+    box.innerHTML = `<div class="nearpick">
+      <label><input type="radio" name="attach" value="spot" checked><span>Add to your spot <b>${esc(spotName(best))}</b>${sp.length ? ` (${esc(sp.join(", "))})` : ""}${bd > 0.002 ? `, ${Math.round(bd * 1000)} m away` : ""}</span></label>
+      <label><input type="radio" name="attach" value="new"><span>Make a new spot here</span></label></div>`;
+    box.querySelectorAll('input[name="attach"]').forEach(r => r.onchange = () => { form.attach = r.value === "spot" ? form.near.id : null; syncAttach(); });
+  }
+  syncAttach();
+}
+function syncAttach() {
+  $("#spotNotesField").hidden = !!form.attach;
+  const s = form.attach && S.spots.find(x => x.id === form.attach), sp = $("#spIn");
+  // Prefill the species from the spot, and take it back out if they switch to a new spot without changing it.
+  if (s && !sp.value.trim()) sp.value = form.autoSp = spotSpecies(s)[0] || "";
+  else if (!s && form.autoSp && sp.value === form.autoSp) sp.value = form.autoSp = "";
 }
 function useGps() {
   if (!navigator.geolocation) return locMsg("Location isn't available here. Tap the map, or use a photo's GPS.", true);
@@ -1117,41 +1359,54 @@ function renderPhotoGrid() {
 }
 async function saveForm(e) {
   e.preventDefault();
-  const err = $("#formErr"); err.textContent = "";
-  const species = $("#spIn").value.trim(), date = $("#dateIn").value;
-  if (!form.ll) { err.textContent = "Set a location first: tap the map where you found it."; return; }
-  if (!species) { err.textContent = "Add the species."; $("#spIn").focus(); return; }
-  if (!date) { err.textContent = "Add the date you found it."; return; }
+  const f = form, err = $("#formErr"); err.textContent = "";
+  const spot = f.spotId && S.spots.find(x => x.id === f.spotId);
+  if (f.locate && !f.ll) { err.textContent = "Set a location first: tap the map where you found it."; return; }
+  let ob = null;
+  if (f.mode !== "spot") {
+    const species = $("#spIn").value.trim(), date = $("#dateIn").value, ab = $("#abIn").value;
+    if (!species && ab !== "None found") { err.textContent = "Add the species, or choose “None found” if nothing was fruiting."; $("#spIn").focus(); return; }
+    if (!date) { err.textContent = "Add the date."; return; }
+    ob = { species, date, abundance: ab, notes: $("#notesIn").value.trim() };
+  }
   const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
   try {
-    const uploaded = [];
-    for (const p of form.newPhotos) {
-      if (!S.assets) break;
-      p.status = "Uploading…"; renderPhotoGrid();
-      const blob = await shrinkImage(p.file);
-      const r = await S.assets.upload(blob);
-      uploaded.push(r.id); p.status = "Uploaded"; renderPhotoGrid();
+    if (ob) {
+      const uploaded = [];
+      for (const p of f.newPhotos) {
+        if (!S.assets) break;
+        p.status = "Uploading…"; renderPhotoGrid();
+        const r = await S.assets.upload(await shrinkImage(p.file));
+        uploaded.push(r.id); p.status = "Uploaded"; renderPhotoGrid();
+      }
+      ob.photos = [...f.keep, ...uploaded];
     }
-    const data = {
-      species, date, lat: +form.ll[0].toFixed(6), lng: +form.ll[1].toFixed(6),
-      abundance: $("#abIn").value, place: form.place || nearestWood(form.ll), notes: $("#notesIn").value.trim(),
-      photos: [...form.keep, ...uploaded], gridRef: OSGB.gridRef(form.ll[0], form.ll[1], 10), updated: Date.now(),
-    };
-    let id = form.editing;
-    if (id) await S.col.doc(id).update(data);
-    else { data.created = Date.now(); const ref = await S.col.add(data); id = ref.id; }
-    for (const r of form.removed) { try { await S.assets?.delete(r); } catch {} }
+    const now = Date.now();
+    const where = () => ({ lat: +f.ll[0].toFixed(6), lng: +f.ll[1].toFixed(6), place: f.place || nearestWood(f.ll), gridRef: OSGB.gridRef(f.ll[0], f.ll[1], 10) });
+    const target = f.mode === "new" ? f.attach && S.spots.find(x => x.id === f.attach) : spot;
+    // notes and obs are written whole so a find saved before spots existed becomes a proper spot
+    let id;
+    if (f.mode === "spot") {
+      await S.col.doc(spot.id).update({ ...where(), notes: $("#spotNotesIn").value.trim(), obs: spot.obs, updated: now }); id = spot.id;
+    } else if (f.mode === "edit") {
+      await S.col.doc(spot.id).update({ notes: spot.notes, obs: spot.obs.map(o => o.id === f.obsId ? { ...o, ...ob, updated: now } : o), updated: now }); id = spot.id;
+    } else if (target) {
+      await S.col.doc(target.id).update({ notes: target.notes, obs: [...target.obs, { id: newId(), ...ob, created: now }], updated: now }); id = target.id;
+    } else {
+      const ref = await S.col.add({ ...where(), notes: $("#spotNotesIn").value.trim(), obs: [{ id: newId(), ...ob, created: now }], created: now, updated: now }); id = ref.id;
+    }
+    for (const r of f.removed) { try { await S.assets?.delete(r); } catch {} }
     S.selected = id; closeForm(true);
   } catch (ex) {
-    btn.disabled = false; btn.textContent = form.editing ? "Save changes" : "Save find";
+    btn.disabled = false; btn.textContent = "Save";
     err.textContent = `Couldn't save: ${ex.message || ex.code || ex}. Check your signal and try again.`;
   }
 }
-function closeForm(saved) {
+function closeForm() {
   if (draftMarker) { map.removeLayer(draftMarker); draftMarker = null; }
   form?.newPhotos.forEach(p => URL.revokeObjectURL(p.url));
   form = null;
-  S.mode = saved === true && S.selected ? "detail" : (S.selected ? "detail" : "list");
+  S.mode = S.selected ? "detail" : "list";
   renderPins(); render();
 }
 
