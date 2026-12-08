@@ -192,6 +192,7 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 .leaflet-div-icon { background: none; border: 0; }
 .mapctl { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .mapctl .btn { box-shadow: var(--shadow); }
+[hidden] { display: none !important; }
 .layerbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 12px; width: 230px; max-width: calc(100vw - 80px); display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
 .layerbox h4 { margin: 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .basegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -216,7 +217,7 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><h1>Leeds Foray Log</h1><span class="sub">Mushroom finds within 100 km of Leeds</span></div>
+    <div class="brand"><h1>Leeds Foray Log</h1><span class="sub">Mushroom finds map</span></div>
     <div class="spacer"></div>
     <div class="sync" id="sync" data-state="wait" role="button" tabindex="0"><span class="dot"></span><span id="syncText">Connecting…</span></div>
   </header>
@@ -246,7 +247,6 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 (() => {
 "use strict";
 const LEEDS = [53.7997, -1.5492];
-const RADIUS_KM = 100;
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const ABUNDANCE = ["1–2 fruiting bodies", "A few", "A good handful", "A big flush"];
 const SPECIES = [
@@ -399,7 +399,7 @@ const S = {
 };
 
 /* ---------- map ---------- */
-const map = L.map("map", { preferCanvas: true, zoomControl: true, minZoom: 7, maxZoom: 19, attributionControl: true, maxBounds: [[52.4, -4.0], [55.2, 1.0]] });
+const map = L.map("map", { preferCanvas: true, zoomControl: true, minZoom: 5, maxZoom: 19, attributionControl: true, maxBounds: [[49.4, -11.0], [61.3, 2.6]] });
 map.attributionControl.setPrefix(false).addAttribution('Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
 const startView = store.get("foray.view", null);
 if (startView) map.setView(startView.c, startView.z); else map.setView(LEEDS, 9);
@@ -412,7 +412,7 @@ const woodRend = L.canvas({ padding: 0.3, pane: "woods" });
 const lineRend = L.canvas({ padding: 0.3 });
 const contourRend = L.canvas({ padding: 0.3, pane: "contours" });
 
-const base = { woods: L.layerGroup(), parks: L.layerGroup(), water: L.layerGroup(), roads: L.layerGroup(), ring: L.layerGroup().addTo(map) };
+const base = { woods: L.layerGroup(), parks: L.layerGroup(), water: L.layerGroup(), roads: L.layerGroup(), coast: L.layerGroup() };
 const labelLayer = L.layerGroup().addTo(map);
 const findLayer = L.layerGroup().addTo(map);
 let draftMarker = null;
@@ -499,11 +499,18 @@ function updateContours() {
   } else contours.minor.remove();
 }
 
+// Woods, roads and rivers exist only around Leeds, so they wait until zoom 7; the coastline gives context nationally.
+function showBase() {
+  const detail = map.getZoom() >= 7;
+  S.base !== "sat" ? base.coast.addTo(map) : base.coast.remove();
+  for (const [k, on] of [["woods", S.show.woods], ["parks", S.show.woods], ["water", S.show.roads], ["roads", S.show.roads]]) on && detail ? base[k].addTo(map) : base[k].remove();
+}
+map.on("zoomend", showBase);
 function applyLayers() {
   S.base === "sat" ? satLayer.addTo(map) : satLayer.remove();
   rasters.terrain.show(S.base === "terrain");
   rasters.shade.show(!!S.show.shade && S.base !== "terrain" && S.base !== "sat");
-  for (const [k, on] of [["woods", S.show.woods], ["parks", S.show.woods], ["water", S.show.roads], ["roads", S.show.roads]]) on ? base[k].addTo(map) : base[k].remove();
+  showBase();
   S.show.labels ? labelLayer.addTo(map) : labelLayer.remove();
   updateContours();
   const a = map.attributionControl;
@@ -525,9 +532,8 @@ function styleBase() {
   base.parks.eachLayer(l => l.setStyle({ color: cssVar("--park"), weight: 1.5, dashArray: "6 4", fill: false, opacity: 0.8 }));
   base.water.eachLayer(l => l.setStyle({ color: cssVar("--water"), weight: 1.6, opacity: 1 }));
   base.roads.eachLayer(l => l.setStyle({ color: cssVar("--road"), weight: l.options.k === "motorway" ? 2.4 : l.options.k === "trunk" ? 1.8 : 1.2, opacity: 0.9 }));
-  base.ring.eachLayer(l => l.setStyle({ color: cssVar("--muted"), weight: 1.2, dashArray: "2 6", fill: false, opacity: 0.9 }));
+  base.coast.eachLayer(l => l.setStyle({ color: cssVar("--water"), weight: 1.4, opacity: 1 }));
 }
-L.circle(LEEDS, { radius: RADIUS_KM * 1000, interactive: false }).addTo(base.ring);
 
 function decode(flat) { const out = []; let a = 0, o = 0; for (let i = 0; i < flat.length; i += 2) { a += flat[i]; o += flat[i+1]; out.push([a/1e5, o/1e5]); } return out; }
 async function loadBase() {
@@ -541,6 +547,7 @@ async function loadBase() {
       if (name) { let a = 0, o = 0; for (const p of ll) { a += p[0]; o += p[1]; } S.woods.push({ name, c: [a/ll.length, o/ll.length], n: ll.length, bounds: L.latLngBounds(ll) }); }
     }
     for (const [name, rings] of BASE.parks || []) for (const ring of rings) L.polyline(decode(ring), { renderer: rend, interactive: false }).addTo(base.parks);
+    for (const line of BASE.coast || []) L.polyline(decode(line), { renderer: rend, interactive: false }).addTo(base.coast);
     for (const line of BASE.rivers) L.polyline(decode(line), { renderer: rend, interactive: false }).addTo(base.water);
     for (const [k, line] of BASE.roads) L.polyline(decode(line), { renderer: rend, interactive: false, k }).addTo(base.roads);
     applyLayers();
@@ -556,10 +563,16 @@ function updateLabels() {
   const z = map.getZoom(), b = map.getBounds().pad(0.1);
   if (!BASE) return;
   let count = 0;
-  for (const [name, type, a, o] of BASE.places) {
+  // Biggest places come first; a name is skipped if it would overlap one already placed.
+  const boxes = [], CHAR = { city: [9.4, 19], town: [7.2, 16], village: [6.2, 14] };
+  for (const [name, type, a, o, pop] of BASE.places) {
     if (type === "village" && z < 12) continue;
     if (type === "town" && z < 10) continue;
+    if (type === "city" && z < 7 && pop < 100000) continue;
     if (!b.contains([a, o])) continue;
+    const pt = map.latLngToContainerPoint([a, o]), w = name.length * CHAR[type][0], h = CHAR[type][1];
+    if (boxes.some(r => Math.abs(r.x - pt.x) * 2 < r.w + w + 8 && Math.abs(r.y - pt.y) * 2 < r.h + h)) continue;
+    boxes.push({ x: pt.x, y: pt.y, w, h });
     if (++count > 260) break;
     L.marker([a, o], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<span class="lbl ${type}">${esc(name)}</span>`, iconSize: [0, 0] }) }).addTo(labelLayer);
   }
@@ -603,7 +616,7 @@ ctl.onAdd = () => {
       <div class="checks">${Object.entries(OVERLAYS).map(([k, v]) => `<label><input type="checkbox" id="ov-${k}" value="${k}">${v}</label>`).join("")}</div>
       <div class="note" id="layerNote"></div>
     </div>
-    <button class="btn small" id="fitBtn" title="Zoom to all visible finds">Fit finds</button><button class="btn small" id="leedsBtn" title="Show the 100 km area">100 km area</button>`;
+    <button class="btn small" id="fitBtn" title="Zoom to all visible finds">Fit finds</button><button class="btn small" id="leedsBtn" title="Back to Leeds">Leeds</button>`;
   L.DomEvent.disableClickPropagation(d);
   L.DomEvent.disableScrollPropagation(d);
   return d;
@@ -614,7 +627,8 @@ function syncLayerBox() {
   for (const k of Object.keys(OVERLAYS)) $(`#ov-${k}`).checked = !!S.show[k];
   $("#ov-shade").disabled = S.base === "terrain" || S.base === "sat";
   $("#layerNote").textContent = S.base === "sat" ? "Satellite imagery is 10 m resolution: woods, clearings and rides show, single trees don't."
-    : S.base === "terrain" ? "Colour shows height, from green lowland to brown moor tops." : S.show.contours ? "10 m contours appear when you zoom in; heights label at closer zoom." : "";
+    : [S.base === "terrain" ? "Colour shows height, from green lowland to brown moor tops." : S.show.contours ? "10 m contours appear when you zoom in; heights label at closer zoom." : "",
+       "Woodland, roads, terrain and contours are mapped around Leeds only; use Satellite elsewhere."].filter(Boolean).join(" ");
 }
 $("#layersBtn").onclick = () => { const box = $("#layerBox"); box.hidden = !box.hidden; $("#layersBtn").setAttribute("aria-expanded", !box.hidden); syncLayerBox(); };
 document.querySelectorAll('input[name="basemap"]').forEach(r => r.onchange = () => { S.base = r.value; S.show = { ...BASEMAPS[S.base].preset }; applyLayers(); syncLayerBox(); });
@@ -622,7 +636,7 @@ Object.keys(OVERLAYS).forEach(k => $(`#ov-${k}`).onchange = (e) => { S.show[k] =
 map.on("moveend", () => { Object.values(rasters).forEach(r => r.update()); updateContours(); });
 applyLayers();
 fetch("layers/layers.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { LAYERS = m; Object.values(rasters).forEach(r => r.update()); updateContours(); } }).catch(() => {});
-$("#leedsBtn").onclick = () => map.fitBounds(L.latLng(LEEDS).toBounds(RADIUS_KM * 2000));
+$("#leedsBtn").onclick = () => map.setView(LEEDS, 9);
 $("#fitBtn").onclick = () => { const f = filtered(); if (!f.length) return; map.fitBounds(L.latLngBounds(f.map(x => [x.lat, x.lng])).pad(0.2), { maxZoom: 15 }); };
 
 map.on("click", (e) => { if (S.mode === "form") setDraftLocation([e.latlng.lat, e.latlng.lng], "map"); });
@@ -964,8 +978,7 @@ function setDraftLocation(ll, source) {
   } else draftMarker.setLatLng(ll);
   const gr = OSGB.gridRef(ll[0], ll[1], 8);
   $("#locWhere").innerHTML = `<span class="mono">${esc(gr || ll.map(n => n.toFixed(5)).join(", "))}</span> · ${esc(fromLeeds(ll))}`;
-  const far = distKm(LEEDS, ll) > RADIUS_KM;
-  locMsg(({ map: "Placed on the map. Drag the pin to fine-tune.", gps: "Set from your location. Drag the pin to fine-tune.", photo: "Set from the photo's GPS. Drag the pin to fine-tune.", typed: "Set from the coordinates. Drag the pin to fine-tune.", saved: "Saved location. Tap the map or drag the pin to move it." })[source] + (far ? " This is outside the 100 km area." : ""), false);
+  locMsg(({ map: "Placed on the map. Drag the pin to fine-tune.", gps: "Set from your location. Drag the pin to fine-tune.", photo: "Set from the photo's GPS. Drag the pin to fine-tune.", typed: "Set from the coordinates. Drag the pin to fine-tune.", saved: "Saved location. Tap the map or drag the pin to move it." })[source], false);
   if (!form.placeTouched) { const w = nearestWood(ll); $("#placeIn").value = w; }
   if (!map.getBounds().pad(-0.1).contains(ll)) map.setView(ll, Math.max(map.getZoom(), 14));
 }
