@@ -255,6 +255,8 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 .leaflet-div-icon { background: none; border: 0; }
 .mapctl { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .mapctl .btn { box-shadow: var(--shadow); }
+.mapctl .iconbtn { width: 38px; height: 38px; padding: 0; }
+.mapctl .iconbtn[aria-expanded="true"] { border-color: var(--moss); color: var(--moss); }
 a.btn { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
 .layerbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 12px; width: 230px; max-width: calc(100vw - 80px); display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
@@ -738,7 +740,7 @@ function nearestWood(ll) {
 const ctl = L.control({ position: "topright" });
 ctl.onAdd = () => {
   const d = L.DomUtil.create("div", "mapctl");
-  d.innerHTML = `<button class="btn small" id="layersBtn" aria-expanded="false" aria-controls="layerBox">Layers</button>
+  d.innerHTML = `<button class="btn iconbtn" id="layersBtn" aria-expanded="false" aria-controls="layerBox" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5"/></svg></button>
     <div class="layerbox" id="layerBox" hidden>
       <h4>Base map</h4>
       <div class="basegrid">${Object.entries(BASEMAPS).map(([k, v]) => `<label><input type="radio" name="basemap" id="base-${k}" value="${k}"><span class="sw sw-${k}"></span>${v.name}</label>`).join("")}</div>
