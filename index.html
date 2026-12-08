@@ -119,6 +119,20 @@ input[type="text"], input[type="date"], select, textarea {
   width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 10px; min-width: 0;
 }
 textarea { min-height: 72px; resize: vertical; }
+.spbox { position: relative; }
+.spdrop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; display: flex; flex-direction: column; max-height: min(340px, 45vh); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.splist { list-style: none; margin: 0; padding: 4px; overflow-y: auto; }
+.splist li { display: flex; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 7px; cursor: pointer; }
+.splist li:hover, .splist li[aria-selected="true"] { background: var(--bg); }
+.splist li.none { color: var(--muted); cursor: default; font-size: 0.85rem; padding: 8px; }
+.spimg { position: relative; flex: none; width: 40px; height: 40px; border-radius: 7px; overflow: hidden; background: var(--bg); display: grid; place-items: center; }
+.spimg .mush { width: 24px; height: 24px; }
+.spimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.spname { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.spname b { font-weight: 600; font-size: 0.9rem; }
+.spname i { color: var(--muted); font-size: 0.78rem; }
+.spfoot { flex: none; border-top: 1px solid var(--line); padding: 6px 10px; font-size: 0.72rem; color: var(--muted); }
+.spfoot a { color: inherit; }
 
 .summary { color: var(--muted); font-size: 0.82rem; }
 .list { display: flex; flex-direction: column; }
@@ -175,8 +189,14 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
 .lightbox img { max-height: 100%; max-width: 100%; border-radius: 6px; }
 
 /* map marks */
-.find-pin { width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
-.find-pin.sel { width: 24px; height: 24px; border-width: 3px; outline: 2px solid var(--ink); }
+.mush { display: block; overflow: visible; }
+.mush .halo path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linejoin: round; }
+.mush .cap, .mush .stem { stroke: #1b231e; stroke-width: 1.3; stroke-linejoin: round; }
+.mush .stem { fill: #f4efe1; }
+.mush .shine { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; opacity: 0.6; }
+.find-pin { width: 26px; height: 26px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+.find-pin.sel { width: 36px; height: 36px; }
+.find-pin.sel .halo path { stroke: #ffd75e; stroke-width: 4; }
 .draft-pin { width: 26px; height: 26px; border-radius: 50%; background: transparent; border: 3px solid var(--chanterelle); box-shadow: 0 0 0 3px var(--halo), 0 0 0 5px var(--ink); }
 .draft-pin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink); }
 .lbl { white-space: nowrap; color: var(--label); text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 2px var(--halo); pointer-events: none; transform: translate(-50%, -50%); display: inline-block; }
@@ -242,7 +262,7 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
         <button class="tab" role="tab" id="tabFinds" aria-selected="true">Finds</button>
         <button class="tab" role="tab" id="tabStats" aria-selected="false">Seasons</button>
         <span class="grow"></span>
-        <button class="btn primary small" id="addBtn" style="margin-bottom:8px">+ Log a find</button>
+        <button class="btn primary small" id="addBtn" style="margin-bottom:8px">+ Log find</button>
       </div>
       <div id="view" class="view"></div>
       <button class="acct" id="acct" type="button" hidden title="Account: sign out or download a backup"></button>
@@ -250,7 +270,6 @@ h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-
   </div>
 </div>
 
-<datalist id="speciesList"></datalist>
 
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -267,7 +286,7 @@ const SPECIES = [
   ["Wood Mushroom","Agaricus silvicola"],["Parasol","Macrolepiota procera"],["Shaggy Inkcap","Coprinus comatus"],
   ["Oyster Mushroom","Pleurotus ostreatus"],["Wood Blewit","Lepista nuda"],["Field Blewit","Lepista saeva"],
   ["Jelly Ear","Auricularia auricula-judae"],["St George's Mushroom","Calocybe gambosa"],["Morel","Morchella esculenta"],
-  ["Beefsteak Fungus","Fistulina hepatica"],["Trumpet Chanterelle","Craterellus tubaeformis"],["Horn of Plenty","Craterellus cornucopioides"],
+  ["Beefsteak Fungus","Fistulina hepatica"],["Winter Chanterelle","Craterellus tubaeformis"],["Horn of Plenty","Craterellus cornucopioides"],
   ["Amethyst Deceiver","Laccaria amethystina"],["Cauliflower Fungus","Sparassis crispa"],["Orange Birch Bolete","Leccinum versipelle"],
   ["Brown Birch Bolete","Leccinum scabrum"],["Scarletina Bolete","Neoboletus luridiformis"],["Larch Bolete","Suillus grevillei"],
   ["Velvet Shank","Flammulina velutipes"],["Fairy Ring Champignon","Marasmius oreades"],["The Miller","Clitopilus prunulus"],
@@ -770,14 +789,63 @@ function filtered() {
   const { species, month, year } = S.filter;
   return S.finds.filter(f => (!species || f.species === species) && (!month || +f.date?.slice(5, 7) === +month) && (!year || f.date?.slice(0, 4) === year));
 }
-function refreshSpecies() {
-  const used = [...new Set(S.finds.map(f => f.species))];
-  const all = [...new Set([...used, ...SPECIES.map(s => s[0])])];
-  $("#speciesList").innerHTML = all.map(s => `<option value="${esc(s)}">${LATIN[s] ? esc(LATIN[s]) : ""}</option>`).join("");
+/* ---------- species picker: searchable list with a photo of each species ---------- */
+const ALIASES = { "Winter Chanterelle": "trumpet chanterelle yellowfoot funnel chanterelle", "Penny Bun (Cep)": "porcini king bolete", "Hedgehog Fungus": "wood hedgehog",
+  "Chicken of the Woods": "sulphur shelf", "Hen of the Woods": "maitake", "Jelly Ear": "wood ear", "Velvet Shank": "enoki", "Dryad's Saddle": "pheasant back",
+  "Horn of Plenty": "black trumpet", "Oyster Mushroom": "pleurotus" };
+const spImgSrc = (latin) => `species/${latin.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}.jpg`;
+const sp = { opts: [], active: -1 };
+function speciesOptions(q) {
+  const used = [...new Set(S.finds.map(f => f.species))].filter(n => n && !LATIN[n]);
+  const all = [...SPECIES.map(([n, l]) => ({ n, l })), ...used.map(n => ({ n, l: "" }))].sort((a, b) => a.n.localeCompare(b.n));
+  const t = q.trim().toLowerCase();
+  if (!t) return all;
+  const starts = (o) => o.n.toLowerCase().startsWith(t);
+  return all.filter(o => `${o.n} ${o.l} ${ALIASES[o.n] || ""}`.toLowerCase().includes(t)).sort((a, b) => starts(b) - starts(a));
 }
+function spOpen(q) {
+  const list = $("#spList"); if (!list) return;
+  sp.opts = speciesOptions(q); sp.active = -1;
+  const ph = mushroomSvg("var(--muted)");
+  list.innerHTML = sp.opts.length ? sp.opts.map((o, i) => `<li role="option" id="spo${i}" data-i="${i}" aria-selected="false">
+      <span class="spimg">${ph}${o.l ? `<img src="${spImgSrc(o.l)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
+      <span class="spname"><b>${esc(o.n)}</b>${o.l ? `<i>${esc(o.l)}</i>` : ""}</span></li>`).join("")
+    : `<li class="none">Not in the list. Save to log it under this name.</li>`;
+  $("#spDrop").hidden = false; $("#spIn").setAttribute("aria-expanded", "true"); $("#spIn").removeAttribute("aria-activedescendant");
+}
+function spClose() { const d = $("#spDrop"); if (!d) return; d.hidden = true; $("#spIn").setAttribute("aria-expanded", "false"); sp.active = -1; }
+function spPick(i) { const o = sp.opts[i]; if (!o) return; $("#spIn").value = o.n; spClose(); }
+function spMove(d) {
+  if ($("#spDrop").hidden) spOpen($("#spIn").value);
+  const n = sp.opts.length; if (!n) return;
+  sp.active = (sp.active + d + n) % n;
+  view.querySelectorAll("#spList li[data-i]").forEach((li, i) => li.setAttribute("aria-selected", i === sp.active));
+  const li = $(`#spo${sp.active}`); li.scrollIntoView({ block: "nearest" }); $("#spIn").setAttribute("aria-activedescendant", li.id);
+}
+function bindSpecies() {
+  const inp = $("#spIn");
+  inp.onfocus = () => spOpen("");
+  inp.oninput = () => spOpen(inp.value);
+  inp.onblur = () => setTimeout(spClose, 200);
+  inp.onkeydown = (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); spMove(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); spMove(-1); }
+    else if (e.key === "Enter" && !$("#spDrop").hidden && sp.active >= 0) { e.preventDefault(); spPick(sp.active); }
+    else if (e.key === "Escape" && !$("#spDrop").hidden) { e.preventDefault(); spClose(); }
+  };
+  $("#spDrop").onmousedown = (e) => { if (!e.target.closest("a")) e.preventDefault(); };
+  $("#spList").onclick = (e) => { const li = e.target.closest("li[data-i]"); if (li) spPick(+li.dataset.i); };
+}
+function refreshSpecies() { const d = $("#spDrop"); if (d && !d.hidden) spOpen($("#spIn").value); }
 
 /* ---------- pins ---------- */
-function pinIcon(f, sel) { return L.divIcon({ className: "", html: `<div class="find-pin${sel ? " sel" : ""}" style="background:${speciesColour(f.species)}"></div>`, iconSize: sel ? [24, 24] : [18, 18], iconAnchor: sel ? [12, 26] : [9, 20] }); }
+// Generic mushroom; the cap takes the species colour. Swap per species later.
+function mushroomSvg(colour, cls = "") {
+  const cap = "M2.6 12.2C2.6 6.6 6.8 2.6 12 2.6s9.4 4 9.4 9.6c0 .9-.7 1.5-1.6 1.5H4.2c-.9 0-1.6-.6-1.6-1.5Z";
+  const stem = "M9.2 13.7l-.6 6.6c-.1 1.2.8 2.1 2 2.1h2.8c1.2 0 2.1-.9 2-2.1l-.6-6.6Z";
+  return `<svg class="mush ${cls}" viewBox="0 0 24 24" aria-hidden="true"><g class="halo"><path d="${stem}"/><path d="${cap}"/></g><path class="stem" d="${stem}"/><path class="cap" d="${cap}" style="fill:${colour}"/><path class="shine" d="M6.2 9.6c.6-2.5 2.5-4.3 4.9-4.8"/></svg>`;
+}
+function pinIcon(f, sel) { const s = sel ? 36 : 26; return L.divIcon({ className: "", html: mushroomSvg(speciesColour(f.species), "find-pin" + (sel ? " sel" : "")), iconSize: [s, s], iconAnchor: [s / 2, Math.round(s * 0.93)] }); }
 function renderPins() {
   findLayer.clearLayers();
   for (const f of filtered()) {
@@ -845,8 +913,8 @@ function renderList() {
   if (!S.finds.length) {
     view.innerHTML = `<div class="empty"><h3>No finds logged yet</h3>
       <p>Your finds will appear here and as pins on the map, coloured by species.</p>
-      <p>Tap <b>+ Log a find</b>, then tap the spot on the map, use your location, or pick a photo that has GPS in it. Add the species, date, how many you found, notes and photos.</p>
-      <div class="row"><button class="btn primary" id="emptyAdd">+ Log your first find</button></div></div>`;
+      <p>Tap <b>+ Log find</b>, then tap the spot on the map, use your location, or pick a photo that has GPS in it. Add the species, date, how many you found, notes and photos.</p>
+      <div class="row"><button class="btn primary" id="emptyAdd">+ Log find</button></div></div>`;
     $("#emptyAdd").onclick = () => openForm(null);
     return;
   }
@@ -964,7 +1032,11 @@ function openForm(f) {
         <label class="btn small" for="exifIn">From a photo's GPS</label><input type="file" id="exifIn" accept="image/*" hidden></div>
       <div class="row"><input type="text" id="coordIn" placeholder="Grid ref (SE 2934 3366) or lat, long" style="flex:1"><button type="button" class="btn small" id="coordBtn">Set</button></div>
     </div>
-    <label class="field"><span>Species</span><input type="text" id="spIn" list="speciesList" autocomplete="off" required placeholder="e.g. Chanterelle" value="${esc(f?.species || "")}"></label>
+    <div class="field"><span id="spLbl">Species</span><div class="spbox">
+      <input type="text" id="spIn" role="combobox" aria-labelledby="spLbl" aria-autocomplete="list" aria-expanded="false" aria-controls="spList" autocomplete="off" required placeholder="e.g. Chanterelle" value="${esc(f?.species || "")}">
+      <div class="spdrop" id="spDrop" hidden><ul class="splist" id="spList" role="listbox" aria-labelledby="spLbl"></ul>
+        <div class="spfoot">Photos from Wikimedia Commons · <a href="species/credits.html" target="_blank" rel="noopener">credits</a></div></div>
+    </div></div>
     <div class="two">
       <label class="field"><span>Date found</span><input type="date" id="dateIn" required value="${esc(f?.date || today())}" max="${today()}"></label>
       <label class="field"><span>How many</span><select id="abIn"><option value="">Not recorded</option>${ABUNDANCE.map(a => `<option ${a === f?.abundance ? "selected" : ""}>${a}</option>`).join("")}</select></label>
@@ -978,7 +1050,7 @@ function openForm(f) {
     <div class="msg" id="formErr" style="color:var(--danger)"></div>
     <div class="row"><button class="btn primary" type="submit" id="saveBtn">${f ? "Save changes" : "Save find"}</button><button class="btn" type="button" id="cancelBtn">Cancel</button></div>
   </form>`;
-  refreshSpecies();
+  bindSpecies();
   if (form.ll) setDraftLocation(form.ll, "saved");
   renderPhotoGrid();
   $("#placeIn").oninput = () => { form.placeTouched = true; };
