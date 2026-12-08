@@ -141,6 +141,9 @@ textarea { min-height: 72px; resize: vertical; }
 .splist li { display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px 4px; border-radius: 8px; cursor: pointer; }
 .splist li:hover, .splist li[aria-selected="true"] { background: var(--bg); }
 .splist li.none { color: var(--muted); cursor: default; font-size: 0.85rem; padding: 8px; }
+.splist li.spgrp, .splist li.spgrp:hover { position: sticky; top: -4px; z-index: 1; background: var(--surface); cursor: default; padding: 8px 8px 4px; border-radius: 0; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.dbsec h3.sec { display: flex; justify-content: space-between; margin: 6px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.dbsec h3.sec span { font-weight: 400; letter-spacing: 0; }
 .spimg { flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
 .spimg .mush { width: 38px; height: 38px; }
 .spimg img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.25)); }
@@ -367,6 +370,19 @@ const SPECIES = [
   ["Saffron Milkcap","Lactarius deliciosus"],["Charcoal Burner","Russula cyanoxantha"],["Dryad's Saddle","Cerioporus squamosus"],
   ["Porcelain Fungus","Oudemansiella mucida"],["Wrinkled Peach","Rhodotus palmatus"],["Blusher","Amanita rubescens"]
 ];
+// Mushroom types: lists group by these, in this (alphabetical) order, with "Other" last for anything that fits none of them.
+const TYPES = ["Agarics", "Amanitas", "Boletes", "Brackets", "Milkcaps", "Oyster mushrooms", "Puffballs", "Waxcaps", "Other"];
+const TYPE_OF = {
+  "Penny Bun (Cep)": "Boletes", "Bay Bolete": "Boletes", "Orange Birch Bolete": "Boletes", "Brown Birch Bolete": "Boletes", "Scarletina Bolete": "Boletes", "Larch Bolete": "Boletes",
+  "Field Mushroom": "Agarics", "Horse Mushroom": "Agarics", "Wood Mushroom": "Agarics", "Parasol": "Agarics", "Shaggy Inkcap": "Agarics", "Wood Blewit": "Agarics",
+  "Field Blewit": "Agarics", "St George's Mushroom": "Agarics", "Amethyst Deceiver": "Agarics", "Velvet Shank": "Agarics", "Fairy Ring Champignon": "Agarics",
+  "The Miller": "Agarics", "Charcoal Burner": "Agarics", "Porcelain Fungus": "Agarics", "Wrinkled Peach": "Agarics",
+  "Blusher": "Amanitas", "Saffron Milkcap": "Milkcaps", "Giant Puffball": "Puffballs", "Oyster Mushroom": "Oyster mushrooms",
+  "Chicken of the Woods": "Brackets", "Hen of the Woods": "Brackets", "Beefsteak Fungus": "Brackets", "Dryad's Saddle": "Brackets",
+};
+const typeOf = (o) => TYPES.includes(o?.type) ? o.type : "Other";
+// [[type, items], …] in TYPES order, skipping empty types; items keep their order.
+const byType = (list) => TYPES.map(t => [t, list.filter(o => typeOf(o) === t)]).filter(([, l]) => l.length);
 const PALETTE = ["#d38b0f","#2e7d5b","#8e4fb3","#c0392b","#2c6fb7","#b5832a","#5a8f29","#c2577f","#3a8f99","#7b5e3b","#d3643b","#4f5fb3"];
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -1081,9 +1097,9 @@ function speciesOptions(q) {
     .map(n => every.find(x => x.name === n) || { name: n, latin: "", photos: [] });
   const all = [...list, ...used].sort((a, b) => a.name.localeCompare(b.name));
   const t = q.trim().toLowerCase();
-  if (!t) return all;
   const starts = (o) => o.name.toLowerCase().startsWith(t);
-  return all.filter(o => spSearch(o).includes(t)).sort((a, b) => starts(b) - starts(a));
+  const hits = t ? all.filter(o => spSearch(o).includes(t)).sort((a, b) => starts(b) - starts(a)) : all;
+  return byType(hits).flatMap(([, l]) => l);
 }
 /* The picture for a species: your first photo (as a small saved thumbnail), else the built-in cut-out. */
 function spPic(o) {
@@ -1096,7 +1112,7 @@ function spPic(o) {
 function spOpen(q) {
   const list = $("#spList"); if (!list) return;
   sp.opts = speciesOptions(q); sp.active = -1;
-  list.innerHTML = sp.opts.length ? sp.opts.map((o, i) => `<li role="option" id="spo${i}" data-i="${i}" aria-selected="false">
+  list.innerHTML = sp.opts.length ? sp.opts.map((o, i) => `${i === 0 || typeOf(sp.opts[i - 1]) !== typeOf(o) ? `<li class="spgrp" role="presentation">${esc(typeOf(o))}</li>` : ""}<li role="option" id="spo${i}" data-i="${i}" aria-selected="false">
       <span class="spimg">${spPic(o)}</span>
       <span class="spname"><b>${esc(o.name)}</b>${o.latin ? `<i>${esc(o.latin)}</i>` : ""}</span></li>`).join("")
     : `<li class="none">Not in the list. Save to log it under this name.</li>`;
@@ -1475,10 +1491,10 @@ function renderStats() {
    Observations store the species name, so renaming a mushroom renames it in your observations too. */
 function speciesList() {
   const docs = S.species || [], byKey = new Map(docs.filter(d => d.key).map(d => [d.key, d]));
-  const own = (d) => ({ notes: d?.notes || "", photos: d?.photos || [], thumb: d?.thumb || "", thumbOf: d?.thumbOf || "", hidden: !!d?.hidden });
+  const own = (d) => ({ notes: d?.notes || "", photos: d?.photos || [], thumb: d?.thumb || "", thumbOf: d?.thumbOf || "", hidden: !!d?.hidden, by: d?.by || null });
   return [
-    ...SPECIES.map(([n, l]) => { const d = byKey.get(n); return { sid: "b:" + n, id: d?.id || null, key: n, stock: l, name: d?.name || n, latin: d?.latin ?? l, ...own(d) }; }),
-    ...docs.filter(d => !d.key && d.name).map(d => ({ sid: "c:" + d.id, id: d.id, key: null, stock: "", name: d.name, latin: d.latin || "", ...own(d) })),
+    ...SPECIES.map(([n, l]) => { const d = byKey.get(n); return { sid: "b:" + n, id: d?.id || null, key: n, stock: l, name: d?.name || n, latin: d?.latin ?? l, type: d?.type || TYPE_OF[n] || "Other", ...own(d) }; }),
+    ...docs.filter(d => !d.key && d.name).map(d => ({ sid: "c:" + d.id, id: d.id, key: null, stock: "", name: d.name, latin: d.latin || "", type: typeOf(d), ...own(d) })),
   ];
 }
 const isFind = (o) => LEVEL[o.abundance] !== 0;
@@ -1501,15 +1517,16 @@ function renderDb() {
       <div class="summary">${plural(shown.length, "mushroom")}. Add your own, or open one to edit it and add photos.</div></div>
     <div class="dbtop"><input type="search" id="dbQ" placeholder="Search by name or Latin name" aria-label="Search mushrooms" value="${esc(S.mdb.q)}">
       <button class="btn primary small" id="dbAdd" ${S.spCol ? "" : "disabled"}>+ Add mushroom</button></div>
-    <ul class="dblist" id="dbList">${shown.map(x => { const f = finds[x.name]; return `<li data-q="${esc(spSearch(x))}"><button class="dbitem" data-sid="${esc(x.sid)}">
+    <div id="dbList">${byType(shown).map(([t, l]) => `<section class="dbsec"><h3 class="sec">${esc(t)} <span>${l.length}</span></h3><ul class="dblist">${l.map(x => { const f = finds[x.name]; return `<li data-q="${esc(spSearch(x))}"><button class="dbitem" data-sid="${esc(x.sid)}">
       <span class="spimg">${spPic(x)}</span>
-      <span class="spname"><b>${esc(x.name)}</b>${x.latin ? `<i>${esc(x.latin)}</i>` : ""}<small>${f ? `${plural(f.length, "find")} · ${monthList(f)}` : "Not logged yet"}${x.key ? "" : " · added by you"}${x.photos.length ? ` · ${plural(x.photos.length, "photo")}` : ""}</small></span></button></li>`; }).join("")}
-      <li class="none" id="dbNone" hidden>No mushroom matches that. Use <b>+ Add mushroom</b> to add it.</li></ul>
+      <span class="spname"><b>${esc(x.name)}</b>${x.latin ? `<i>${esc(x.latin)}</i>` : ""}<small>${f ? `${plural(f.length, "find")} · ${monthList(f)}` : "Not logged yet"}${x.key ? "" : x.by?.name && x.by.uid !== S.user?.uid ? ` · added by ${esc(x.by.name)}` : " · added by you"}${x.photos.length ? ` · ${plural(x.photos.length, "photo")}` : ""}</small></span></button></li>`; }).join("")}</ul></section>`).join("")}
+      <p class="summary" id="dbNone" hidden>No mushroom matches that. Use <b>+ Add mushroom</b> to add it.</p></div>
     ${hidden ? `<p class="summary">${plural(hidden, "built-in mushroom")} removed from the list. <button class="linkbtn" id="dbRestore">Restore</button></p>` : ""}
   </div>`;
   const filter = () => {
     const t = S.mdb.q.trim().toLowerCase(); let n = 0;
     view.querySelectorAll("#dbList li[data-q]").forEach(li => { li.hidden = !!t && !li.dataset.q.includes(t); n += !li.hidden; });
+    view.querySelectorAll(".dbsec").forEach(sec => { const v = sec.querySelectorAll("li[data-q]:not([hidden])").length; sec.hidden = !v; sec.querySelector("h3 span").textContent = v; });
     $("#dbNone").hidden = n > 0;
   };
   filter();
@@ -1525,7 +1542,7 @@ function renderDbDetail() {
   const r = speciesRecords(x.name);
   view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
     <div class="row"><button class="btn small" id="dbBack">← All mushrooms</button></div>
-    <div class="dbhead"><span class="dbpic">${spPic(x)}</span><div><h2>${esc(x.name)}</h2>${x.latin ? `<i>${esc(x.latin)}</i>` : ""}${x.hidden ? `<div class="summary">Removed from the list</div>` : ""}</div></div>
+    <div class="dbhead"><span class="dbpic">${spPic(x)}</span><div><h2>${esc(x.name)}</h2>${x.latin ? `<i>${esc(x.latin)}</i>` : ""}<div class="summary">${esc(typeOf(x))}</div>${x.hidden ? `<div class="summary">Removed from the list</div>` : ""}</div></div>
     <div class="row"><button class="btn primary" id="dbLog" ${S.col ? "" : "disabled"}>+ Log a find</button><button class="btn" id="dbEdit" ${S.spCol ? "" : "disabled"}>Edit</button></div>
     ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ""}
     ${x.photos.length ? `<h3 class="sec">Your photos</h3><div class="photos">${x.photos.map(p => `<figure><img src="${photoUrl(p)}" data-pid="${esc(p)}" alt="Photo of ${esc(x.name)}"></figure>`).join("")}</div>`
@@ -1553,6 +1570,7 @@ function openSpeciesForm(x) {
     <label class="field"><span>Name</span><input type="text" id="dbName" required autocomplete="off" placeholder="e.g. Golden Chanterelle" value="${esc(x?.name || "")}"></label>
     <div class="summary" id="dbRename" hidden></div>
     <label class="field"><span>Latin name</span><input type="text" id="dbLatin" autocomplete="off" placeholder="e.g. Cantharellus cibarius" value="${esc(x?.latin || "")}"></label>
+    <label class="field"><span>Type</span><select id="dbType">${x ? "" : `<option value="">Choose a type</option>`}${TYPES.map(t => `<option ${x && typeOf(x) === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>
     <label class="field"><span>Notes</span><textarea id="dbNotes" placeholder="How to tell it apart, habitat, lookalikes, when it fruits…">${esc(x?.notes || "")}</textarea></label>
     <div class="field"><span>Photos</span>
       <div class="photos" id="dbPhotos"></div>
@@ -1616,6 +1634,8 @@ async function saveSpecies(e) {
   const f = spForm, x = f.x, err = $("#dbErr"); err.textContent = "";
   const name = $("#dbName").value.trim().replace(/\s+/g, " "), latin = $("#dbLatin").value.trim(), notes = $("#dbNotes").value.trim();
   if (!name) { err.textContent = "Give it a name."; $("#dbName").focus(); return; }
+  const type = $("#dbType").value;
+  if (!type) { err.textContent = "Choose its type, or Other if none fits."; $("#dbType").focus(); return; }
   const dup = speciesList().find(o => o.sid !== x?.sid && o.name.toLowerCase() === name.toLowerCase());
   if (dup) { err.textContent = `There's already a mushroom called ${dup.name}${dup.hidden ? " (removed from the list; restore it from the bottom of the list)" : ""}.`; return; }
   const btn = $("#dbSave"); btn.disabled = true; btn.textContent = "Saving…";
@@ -1632,7 +1652,7 @@ async function saveSpecies(e) {
     const main = photos[0] || "";
     let thumb = x?.thumb || "", thumbOf = x?.thumbOf || "";
     if (main !== thumbOf || (main && !thumb)) { thumb = main ? await makeThumb(f.items[0].file || photoUrl(main)) : ""; thumbOf = main; }
-    const now = Date.now(), data = { kind: "species", key: x?.key || null, name, latin, notes, photos, thumb, thumbOf, hidden: false, updated: now };
+    const now = Date.now(), data = { kind: "species", key: x?.key || null, name, latin, type, notes, photos, thumb, thumbOf, hidden: false, updated: now };
     let id = x?.id;
     if (id) await S.spCol.doc(id).update(data);
     else id = (await S.spCol.add({ ...data, created: now })).id;
