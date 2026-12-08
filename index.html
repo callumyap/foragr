@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e5b39">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Foray Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Leeds Foray Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+.leaflet-image-layer,.leaflet-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane,.leaflet-pane>canvas,.leaflet-pane>svg,.leaflet-tile,.leaflet-tile-container,.leaflet-zoom-box{position:absolute;left:0;top:0}.leaflet-container{overflow:hidden}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:0 0}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer{max-width:none!important;max-height:none!important;width:auto;padding:0}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none}.leaflet-container{-webkit-tap-highlight-color:transparent}.leaflet-container a{-webkit-tap-highlight-color:rgba(51,181,229,.4)}.leaflet-tile{filter:inherit;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{width:0;height:0;-moz-box-sizing:border-box;box-sizing:border-box;z-index:800}.leaflet-overlay-pane svg{-moz-user-select:none}.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}.leaflet-vml-shape{width:1px;height:1px}.lvml{behavior:none;display:inline-block;position:absolute}.leaflet-control{position:relative;z-index:800;pointer-events:visiblePainted;pointer-events:auto}.leaflet-bottom,.leaflet-top{position:absolute;z-index:1000;pointer-events:none}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-control{float:left;clear:both}.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}.leaflet-fade-anim .leaflet-popup{opacity:0;-webkit-transition:opacity .2s linear;-moz-transition:opacity .2s linear;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}.leaflet-zoom-animated{-webkit-transform-origin:0 0;-ms-transform-origin:0 0;transform-origin:0 0}svg.leaflet-zoom-animated{will-change:transform}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform .25s cubic-bezier(0,0,.25,1);-moz-transition:-moz-transform .25s cubic-bezier(0,0,.25,1);transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-pan-anim .leaflet-tile,.leaflet-zoom-anim .leaflet-tile{-webkit-transition:none;-moz-transition:none;transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}.leaflet-control,.leaflet-popup-pane{cursor:auto}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing}.leaflet-image-layer,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}.leaflet-image-layer.leaflet-interactive,.leaflet-marker-icon.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{background:#ddd;outline-offset:1px}.leaflet-container a{color:#0078a8}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,.5)}.leaflet-container{font-family:"Helvetica Neue",Arial,Helvetica,sans-serif;font-size:12px;font-size:.75rem;line-height:1.5}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,.65);border-radius:4px}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:#000}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50% 50%;background-repeat:no-repeat;display:block}.leaflet-bar a:focus,.leaflet-bar a:hover{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px}.leaflet-control-zoom-in,.leaflet-control-zoom-out{font:bold 18px 'Lucida Console',Monaco,monospace;text-indent:1px}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px}.leaflet-control-layers{box-shadow:0 1px 5px rgba(0,0,0,.4);background:#fff;border-radius:5px}.leaflet-control-layers-toggle{background-image:none;width:36px;height:36px}.leaflet-retina .leaflet-control-layers-toggle{background-image:none;background-size:26px 26px}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative}.leaflet-control-layers-expanded{padding:6px 10px 6px 6px;color:#333;background:#fff}.leaflet-control-layers-scrollbar{overflow-y:scroll;overflow-x:hidden;padding-right:5px}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px}.leaflet-control-layers label{display:block;font-size:13px;font-size:1.08333em}.leaflet-control-layers-separator{height:0;border-top:1px solid #ddd;margin:5px -10px 5px -6px}.leaflet-default-icon-path{background-image:none}.leaflet-container .leaflet-control-attribution{background:#fff;background:rgba(255,255,255,.8);margin:0}.leaflet-control-attribution,.leaflet-control-scale-line{padding:0 5px;color:#333;line-height:1.4}.leaflet-control-attribution a{text-decoration:none}.leaflet-control-attribution a:focus,.leaflet-control-attribution a:hover{text-decoration:underline}.leaflet-attribution-flag{display:inline!important;vertical-align:baseline!important;width:1em;height:.6669em}.leaflet-left .leaflet-control-scale{margin-left:5px}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px}.leaflet-control-scale-line{border:2px solid #777;border-top:none;line-height:1.1;padding:2px 5px 1px;white-space:nowrap;-moz-box-sizing:border-box;box-sizing:border-box;background:rgba(255,255,255,.8);text-shadow:1px 1px #fff}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers{box-shadow:none}.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers{border:2px solid rgba(0,0,0,.2);background-clip:padding-box}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px}.leaflet-popup-content p{margin:17px 0;margin:1.3em 0}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#fff;color:#333;box-shadow:0 3px 14px rgba(0,0,0,.4)}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;color:#757575;text-decoration:none;background:0 0}.leaflet-container a.leaflet-popup-close-button:focus,.leaflet-container a.leaflet-popup-close-button:hover{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto}.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.4)}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before,.leaflet-tooltip-top:before{position:absolute;pointer-events:none;border:6px solid transparent;background:0 0;content:""}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{left:50%;margin-left:-6px}.leaflet-tooltip-top:before{bottom:0;margin-bottom:-12px;border-top-color:#fff}.leaflet-tooltip-bottom:before{top:0;margin-top:-12px;margin-left:-6px;border-bottom-color:#fff}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{top:50%;margin-top:-6px}.leaflet-tooltip-left:before{right:0;margin-right:-12px;border-left-color:#fff}.leaflet-tooltip-right:before{left:0;margin-left:-12px;border-right-color:#fff}@media print{.leaflet-control{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* Layout: one-screen field tool. Map fills the left (top on phones); a notebook panel holds finds, stats and the log form. */
+:root {
+  --bg: #eef1ea;
+  --surface: #f9faf6;
+  --ink: #1b231e;
+  --muted: #5b675e;
+  --line: #d4dacf;
+  --moss: #2e5b39;
+  --moss-ink: #ffffff;
+  --chanterelle: #d38b0f;
+  --danger: #a23a2a;
+  --land: #e8ebe1;
+  --wood: #b8cfa5;
+  --wood-edge: #9ab886;
+  --water: #93bdd6;
+  --road: #c7a76c;
+  --park: #6f8f5f;
+  --label: #3d4840;
+  --halo: rgba(249, 250, 246, 0.9);
+  --shadow: 0 6px 24px rgba(27, 35, 30, 0.14);
+  --contour: #a8743f;
+  --raster-filter: none;
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121713; --surface: #1a211c; --ink: #e2e8df; --muted: #9aa69c; --line: #2c362f;
+    --moss: #7fb38a; --moss-ink: #0f1a12; --chanterelle: #f0a93a; --danger: #e07a68;
+    --land: #171d18; --wood: #24372a; --wood-edge: #2f4836; --water: #1f3a4b; --road: #6d5f43; --park: #6f9a63;
+    --label: #b8c4ba; --halo: rgba(18, 23, 19, 0.85); --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --contour: #b98d5c; --raster-filter: brightness(0.72) saturate(0.85);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121713; --surface: #1a211c; --ink: #e2e8df; --muted: #9aa69c; --line: #2c362f;
+  --moss: #7fb38a; --moss-ink: #0f1a12; --chanterelle: #f0a93a; --danger: #e07a68;
+  --land: #171d18; --wood: #24372a; --wood-edge: #2f4836; --water: #1f3a4b; --road: #6d5f43; --park: #6f9a63;
+  --label: #b8c4ba; --halo: rgba(18, 23, 19, 0.85); --shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    --contour: #b98d5c; --raster-filter: brightness(0.72) saturate(0.85);
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45; }
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--chanterelle); outline-offset: 2px; }
+
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.top {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding-block: 10px; padding-left: 16px; padding-right: 16px;
+  border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand h1 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.01em; }
+.brand .sub { color: var(--muted); font-size: 0.8rem; }
+.top .spacer { flex: 1; }
+.sync { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.sync .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.sync[data-state="live"] .dot { background: var(--moss); }
+.sync[data-state="off"] .dot { background: var(--danger); }
+
+.main { display: grid; grid-template-columns: 1fr minmax(330px, 410px); min-height: 0; }
+.mapwrap { position: relative; min-height: 0; }
+#map { position: absolute; inset: 0; background: var(--land); }
+.panel { border-left: 1px solid var(--line); background: var(--surface); overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 760px) {
+  .main { grid-template-columns: 1fr; grid-template-rows: minmax(260px, 55%) 1fr; }
+  .panel { border-left: 0; border-top: 1px solid var(--line); }
+  .brand .sub { display: none; }
+}
+
+.hint {
+  position: absolute; z-index: 500; left: 50%; transform: translateX(-50%); bottom: 30px;
+  background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 500; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center;
+}
+.maploading { position: absolute; z-index: 400; right: 12px; bottom: 28px; background: var(--surface); border: 1px solid var(--line); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; color: var(--muted); }
+
+.tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 2; }
+.tab { border: 0; background: none; padding: 8px 10px 10px; cursor: pointer; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--moss); }
+.tabs .grow { flex: 1; }
+.view { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 0.875rem; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--moss); border-color: var(--moss); color: var(--moss-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); }
+.btn.danger.solid { background: var(--danger); border-color: var(--danger); color: var(--surface); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.small { padding: 5px 9px; font-size: 0.8rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+input[type="text"], input[type="date"], select, textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 10px; min-width: 0;
+}
+textarea { min-height: 72px; resize: vertical; }
+
+.summary { color: var(--muted); font-size: 0.82rem; }
+.list { display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: start; padding: 10px 6px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; }
+.item:hover, .item[aria-current="true"] { background: var(--bg); }
+.swatch { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.item .sp { font-weight: 600; }
+.item .meta { color: var(--muted); font-size: 0.8rem; min-width: 0; overflow-wrap: anywhere; }
+.item .date { font-family: var(--f-mono); font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.empty { border: 1px dashed var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.empty h3 { margin: 0; font-family: var(--f-display); font-size: 1.05rem; }
+.empty p { margin: 0; color: var(--muted); }
+.notice { border-radius: 8px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); font-size: 0.85rem; }
+.notice.warn { border-color: var(--chanterelle); }
+
+.detail h2, .form h2, .stats h2 { margin: 0; font-family: var(--f-display); font-size: 1.3rem; text-wrap: balance; letter-spacing: -0.01em; }
+.detail .latin { color: var(--muted); font-style: italic; }
+dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+dl.facts dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; padding-top: 2px; }
+dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.notes { white-space: pre-wrap; background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; }
+.photos figure { margin: 0; position: relative; aspect-ratio: 1; max-width: 100%; border-radius: 6px; overflow: hidden; background: var(--bg); }
+.photos img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.photos .rm { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(0,0,0,0.6); color: #fff; cursor: pointer; line-height: 1; }
+.photos .pending { position: absolute; inset: auto 0 0 0; background: rgba(0,0,0,0.55); color: #fff; font-size: 0.7rem; padding: 2px 4px; }
+
+.locbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+.locbox .where { font-weight: 600; }
+.locbox .msg { font-size: 0.8rem; color: var(--muted); }
+.locbox .msg.err { color: var(--danger); }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 420px) { .two, .filters { grid-template-columns: 1fr; } }
+
+.bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 110px; }
+.bars .b { background: var(--moss); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+.bars .b.zero { background: var(--line); }
+.barlabels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font-size: 0.68rem; color: var(--muted); text-align: center; font-family: var(--f-mono); }
+.splist { display: flex; flex-direction: column; gap: 6px; }
+.sprow { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.sprow .track { grid-column: 2 / 4; height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.sprow .fill { height: 100%; }
+.sprow .months { grid-column: 2 / 4; font-size: 0.75rem; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpi { background: var(--bg); border-radius: 8px; padding: 10px; }
+.kpi b { display: block; font-family: var(--f-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+h3.sec { margin: 4px 0 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+.lightbox { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+.lightbox img { max-height: 100%; max-width: 100%; border-radius: 6px; }
+
+/* map marks */
+.find-pin { width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
+.find-pin.sel { width: 24px; height: 24px; border-width: 3px; outline: 2px solid var(--ink); }
+.draft-pin { width: 26px; height: 26px; border-radius: 50%; background: transparent; border: 3px solid var(--chanterelle); box-shadow: 0 0 0 3px var(--halo), 0 0 0 5px var(--ink); }
+.draft-pin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink); }
+.lbl { white-space: nowrap; color: var(--label); text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 2px var(--halo); pointer-events: none; transform: translate(-50%, -50%); display: inline-block; }
+.lbl.city { font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+.lbl.town { font-weight: 600; font-size: 12.5px; }
+.lbl.village { font-size: 11px; }
+.lbl.wood { font-style: italic; font-size: 11px; color: var(--park); }
+.lbl.leeds { font-family: var(--f-mono); font-size: 10px; color: var(--muted); }
+.leaflet-container { background: var(--land); font-family: var(--f-body); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--surface); color: var(--ink); border-bottom-color: var(--line); }
+.leaflet-control-attribution { background: var(--halo) !important; color: var(--muted); }
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-div-icon { background: none; border: 0; }
+.mapctl { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.mapctl .btn { box-shadow: var(--shadow); }
+.layerbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 12px; width: 230px; max-width: calc(100vw - 80px); display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow-y: auto; }
+.layerbox h4 { margin: 0; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.basegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.basegrid label { position: relative; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; }
+.basegrid input { position: absolute; opacity: 0; pointer-events: none; }
+.basegrid label:has(input:checked) { border-color: var(--moss); box-shadow: 0 0 0 1px var(--moss); }
+.basegrid label:has(input:focus-visible) { outline: 2px solid var(--chanterelle); outline-offset: 2px; }
+.basegrid .sw { height: 30px; border-radius: 5px; }
+.sw-woodland { background: linear-gradient(135deg, var(--land) 0 35%, var(--wood) 35% 70%, var(--land) 70%); }
+.sw-topo { background: repeating-radial-gradient(circle at 70% 120%, var(--land) 0 6px, var(--contour) 6px 7px), var(--land); }
+.sw-terrain { background: linear-gradient(160deg, #c4dbaa, #e9dea6 45%, #d0b082 75%, #b29c8c); }
+.sw-sat { background: linear-gradient(160deg, #2c3d25, #4d5c35 40%, #6f7a52 60%, #3b4a2e); }
+.checks { display: flex; flex-direction: column; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: 0.85rem; }
+.checks input { accent-color: var(--moss); width: 16px; height: 16px; }
+.layerbox .note { font-size: 0.72rem; color: var(--muted); }
+.lyr-terrain { filter: var(--raster-filter); }
+.lbl.height { font-family: var(--f-mono); font-size: 9.5px; color: var(--contour); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>Leeds Foray Log</h1><span class="sub">Mushroom finds within 100 km of Leeds</span></div>
+    <div class="spacer"></div>
+    <div class="sync" id="sync" data-state="wait" role="button" tabindex="0"><span class="dot"></span><span id="syncText">Connecting…</span></div>
+  </header>
+  <div class="main">
+    <div class="mapwrap">
+      <div id="map" aria-label="Map of woodland around Leeds"></div>
+      <div class="hint" id="hint" hidden></div>
+      <div class="maploading" id="mapLoading">Loading woodland map…</div>
+    </div>
+    <aside class="panel" id="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabFinds" aria-selected="true">Finds</button>
+        <button class="tab" role="tab" id="tabStats" aria-selected="false">Seasons</button>
+        <span class="grow"></span>
+        <button class="btn primary small" id="addBtn" style="margin-bottom:8px">+ Log a find</button>
+      </div>
+      <div id="view" class="view"></div>
+    </aside>
+  </div>
+</div>
+
+<datalist id="speciesList"></datalist>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(() => {
+"use strict";
+const LEEDS = [53.7997, -1.5492];
+const RADIUS_KM = 100;
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ABUNDANCE = ["1–2 fruiting bodies", "A few", "A good handful", "A big flush"];
+const SPECIES = [
+  ["Chanterelle","Cantharellus cibarius"],["Penny Bun (Cep)","Boletus edulis"],["Bay Bolete","Imleria badia"],
+  ["Hedgehog Fungus","Hydnum repandum"],["Chicken of the Woods","Laetiporus sulphureus"],["Hen of the Woods","Grifola frondosa"],
+  ["Giant Puffball","Calvatia gigantea"],["Field Mushroom","Agaricus campestris"],["Horse Mushroom","Agaricus arvensis"],
+  ["Wood Mushroom","Agaricus silvicola"],["Parasol","Macrolepiota procera"],["Shaggy Inkcap","Coprinus comatus"],
+  ["Oyster Mushroom","Pleurotus ostreatus"],["Wood Blewit","Lepista nuda"],["Field Blewit","Lepista saeva"],
+  ["Jelly Ear","Auricularia auricula-judae"],["St George's Mushroom","Calocybe gambosa"],["Morel","Morchella esculenta"],
+  ["Beefsteak Fungus","Fistulina hepatica"],["Trumpet Chanterelle","Craterellus tubaeformis"],["Horn of Plenty","Craterellus cornucopioides"],
+  ["Amethyst Deceiver","Laccaria amethystina"],["Cauliflower Fungus","Sparassis crispa"],["Orange Birch Bolete","Leccinum versipelle"],
+  ["Brown Birch Bolete","Leccinum scabrum"],["Scarletina Bolete","Neoboletus luridiformis"],["Larch Bolete","Suillus grevillei"],
+  ["Velvet Shank","Flammulina velutipes"],["Fairy Ring Champignon","Marasmius oreades"],["The Miller","Clitopilus prunulus"],
+  ["Saffron Milkcap","Lactarius deliciosus"],["Charcoal Burner","Russula cyanoxantha"],["Dryad's Saddle","Cerioporus squamosus"],
+  ["Porcelain Fungus","Oudemansiella mucida"],["Wrinkled Peach","Rhodotus palmatus"],["Blusher","Amanita rubescens"]
+];
+const LATIN = Object.fromEntries(SPECIES);
+const PALETTE = ["#d38b0f","#2e7d5b","#8e4fb3","#c0392b","#2c6fb7","#b5832a","#5a8f29","#c2577f","#3a8f99","#7b5e3b","#d3643b","#4f5fb3"];
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+/* ---------- OS National Grid (WGS84 <-> OSGB36) ---------- */
+const OSGB = (() => {
+  const rad = Math.PI / 180;
+  const WGS = { a: 6378137, b: 6356752.3142 };
+  const AIRY = { a: 6377563.396, b: 6356256.909 };
+  const H = { tx: -446.448, ty: 125.157, tz: -542.060, s: 20.4894, rx: -0.1502, ry: -0.2470, rz: -0.8421 };
+  const F0 = 0.9996012717, lat0 = 49 * rad, lon0 = -2 * rad, N0 = -100000, E0 = 400000;
+  function toCart(lat, lon, e) { const { a, b } = e, e2 = 1 - b*b/(a*a), s = Math.sin(lat), nu = a / Math.sqrt(1 - e2*s*s); return [nu*Math.cos(lat)*Math.cos(lon), nu*Math.cos(lat)*Math.sin(lon), (1-e2)*nu*s]; }
+  function fromCart([x, y, z], e) { const { a, b } = e, e2 = 1 - b*b/(a*a), p = Math.hypot(x, y); let lat = Math.atan2(z, p*(1-e2)), prev = 2*Math.PI; while (Math.abs(lat - prev) > 1e-12) { const nu = a / Math.sqrt(1 - e2*Math.sin(lat)**2); prev = lat; lat = Math.atan2(z + e2*nu*Math.sin(lat), p); } return [lat, Math.atan2(y, x)]; }
+  function helmert([x, y, z], sign) { const tx = sign*H.tx, ty = sign*H.ty, tz = sign*H.tz, s = 1 + sign*H.s*1e-6, rx = sign*H.rx/3600*rad, ry = sign*H.ry/3600*rad, rz = sign*H.rz/3600*rad; return [tx + s*x - rz*y + ry*z, ty + rz*x + s*y - rx*z, tz - ry*x + rx*y + s*z]; }
+  function meridional(lat, a, b) { const n = (a-b)/(a+b), n2 = n*n, n3 = n2*n, d = lat - lat0, sm = lat + lat0; return b*F0*((1+n+1.25*n2+1.25*n3)*d - (3*n+3*n2+21/8*n3)*Math.sin(d)*Math.cos(sm) + (15/8*n2+15/8*n3)*Math.sin(2*d)*Math.cos(2*sm) - 35/24*n3*Math.sin(3*d)*Math.cos(3*sm)); }
+  function toEN(latDeg, lonDeg) {
+    const [lat, lon] = fromCart(helmert(toCart(latDeg*rad, lonDeg*rad, WGS), 1), AIRY);
+    const { a, b } = AIRY, e2 = 1 - b*b/(a*a), s = Math.sin(lat), c = Math.cos(lat), t = Math.tan(lat);
+    const nu = a*F0/Math.sqrt(1-e2*s*s), rho = a*F0*(1-e2)/Math.pow(1-e2*s*s, 1.5), eta2 = nu/rho - 1;
+    const M = meridional(lat, a, b);
+    const I = M + N0, II = nu/2*s*c, III = nu/24*s*c**3*(5 - t*t + 9*eta2), IIIA = nu/720*s*c**5*(61 - 58*t*t + t**4);
+    const IV = nu*c, V = nu/6*c**3*(nu/rho - t*t), VI = nu/120*c**5*(5 - 18*t*t + t**4 + 14*eta2 - 58*t*t*eta2);
+    const dl = lon - lon0;
+    return [E0 + IV*dl + V*dl**3 + VI*dl**5, I + II*dl**2 + III*dl**4 + IIIA*dl**6];
+  }
+  function fromEN(E, N) {
+    const { a, b } = AIRY, e2 = 1 - b*b/(a*a);
+    let lat = lat0, M = 0;
+    do { lat = (N - N0 - M)/(a*F0) + lat; M = meridional(lat, a, b); } while (Math.abs(N - N0 - M) >= 0.00001);
+    const s = Math.sin(lat), t = Math.tan(lat), sec = 1/Math.cos(lat);
+    const nu = a*F0/Math.sqrt(1-e2*s*s), rho = a*F0*(1-e2)/Math.pow(1-e2*s*s, 1.5), eta2 = nu/rho - 1;
+    const VII = t/(2*rho*nu), VIII = t/(24*rho*nu**3)*(5 + 3*t*t + eta2 - 9*t*t*eta2), IX = t/(720*rho*nu**5)*(61 + 90*t*t + 45*t**4);
+    const X = sec/nu, XI = sec/(6*nu**3)*(nu/rho + 2*t*t), XII = sec/(120*nu**5)*(5 + 28*t*t + 24*t**4), XIIA = sec/(5040*nu**7)*(61 + 662*t*t + 1320*t**4 + 720*t**6);
+    const dE = E - E0;
+    const la = lat - VII*dE**2 + VIII*dE**4 - IX*dE**6, lo = lon0 + X*dE - XI*dE**3 + XII*dE**5 - XIIA*dE**7;
+    const [wl, wo] = fromCart(helmert(toCart(la, lo, AIRY), -1), WGS);
+    return [wl/rad, wo/rad];
+  }
+  function gridRef(lat, lon, digits = 8) {
+    const [E, N] = toEN(lat, lon);
+    const e100 = Math.floor(E/1e5), n100 = Math.floor(N/1e5);
+    if (e100 < 0 || e100 > 6 || n100 < 0 || n100 > 12) return "";
+    let l1 = (19 - n100) - (19 - n100) % 5 + Math.floor((e100 + 10)/5), l2 = (19 - n100)*5 % 25 + e100 % 5;
+    if (l1 > 7) l1++; if (l2 > 7) l2++;
+    const h = digits/2, f = Math.pow(10, 5 - h);
+    const e = String(Math.floor((E % 1e5)/f)).padStart(h, "0"), n = String(Math.floor((N % 1e5)/f)).padStart(h, "0");
+    return `${String.fromCharCode(l1 + 65, l2 + 65)} ${e} ${n}`;
+  }
+  function parseGridRef(str) {
+    const m = String(str).toUpperCase().replace(/\s+/g, "").match(/^([HJNOST])([A-HJ-Z])(\d{2}|\d{4}|\d{6}|\d{8}|\d{10})$/);
+    if (!m) return null;
+    let l1 = m[1].charCodeAt(0) - 65, l2 = m[2].charCodeAt(0) - 65;
+    if (l1 > 7) l1--; if (l2 > 7) l2--;
+    const e100 = ((l1 - 2) % 5)*5 + (l2 % 5), n100 = (19 - Math.floor(l1/5)*5) - Math.floor(l2/5);
+    const d = m[3], h = d.length/2, f = Math.pow(10, 5 - h);
+    const E = e100*1e5 + (+d.slice(0, h) + 0.5)*f, N = n100*1e5 + (+d.slice(h) + 0.5)*f;
+    return fromEN(E, N);
+  }
+  return { gridRef, parseGridRef };
+})();
+
+function distKm([a1, o1], [a2, o2]) { const r = Math.PI/180, dA = (a2-a1)*r, dO = (o2-o1)*r; const h = Math.sin(dA/2)**2 + Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2; return 12742*Math.asin(Math.sqrt(h)); }
+function bearing([a1, o1], [a2, o2]) { const r = Math.PI/180, y = Math.sin((o2-o1)*r)*Math.cos(a2*r), x = Math.cos(a1*r)*Math.sin(a2*r) - Math.sin(a1*r)*Math.cos(a2*r)*Math.cos((o2-o1)*r); const b = (Math.atan2(y, x)/r + 360) % 360; return ["N","NE","E","SE","S","SW","W","NW"][Math.round(b/45) % 8]; }
+function fromLeeds(ll) { const d = distKm(LEEDS, ll); return d < 1 ? "Central Leeds" : `${d.toFixed(d < 10 ? 1 : 0)} km ${bearing(LEEDS, ll)} of Leeds`; }
+function parseCoords(str) {
+  const s = String(str).trim();
+  const g = OSGB.parseGridRef(s); if (g) return g;
+  const m = s.match(/^(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)$/);
+  if (m) { const a = +m[1], o = +m[2]; if (Math.abs(a) <= 90 && Math.abs(o) <= 180) return [a, o]; }
+  return null;
+}
+function fmtDate(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTHS[m-1]} ${y}`; }
+function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function speciesColour(name) { let h = 0; for (const ch of String(name).toLowerCase()) h = (h*31 + ch.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+
+/* ---------- EXIF GPS + date from a JPEG ---------- */
+async function readExif(file) {
+  try {
+    const buf = await file.slice(0, 256 * 1024).arrayBuffer(), v = new DataView(buf);
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let p = 2;
+    while (p < v.byteLength - 4) {
+      const marker = v.getUint16(p), len = v.getUint16(p + 2);
+      if (marker === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
+        const t = p + 10, le = v.getUint16(t) === 0x4949;
+        const u16 = (o) => v.getUint16(t + o, le), u32 = (o) => v.getUint32(t + o, le);
+        const ifd = (o) => { const n = u16(o), out = {}; for (let i = 0; i < n; i++) { const e = o + 2 + i*12; out[u16(e)] = { type: u16(e + 2), count: u32(e + 4), off: e + 8 }; } return out; };
+        const rat = (o) => u32(o) / (u32(o + 4) || 1);
+        const ascii = (ent) => { const o = ent.count > 4 ? u32(ent.off) : ent.off; let s = ""; for (let i = 0; i < ent.count - 1; i++) s += String.fromCharCode(v.getUint8(t + o + i)); return s; };
+        const ifd0 = ifd(u32(4)), res = {};
+        if (ifd0[0x8769]) { const ex = ifd(u32(ifd0[0x8769].off)); if (ex[0x9003]) { const m = ascii(ex[0x9003]).match(/^(\d{4}):(\d{2}):(\d{2})/); if (m) res.date = `${m[1]}-${m[2]}-${m[3]}`; } }
+        if (ifd0[0x8825]) {
+          const g = ifd(u32(ifd0[0x8825].off));
+          if (g[2] && g[4]) {
+            const dms = (ent) => { const o = u32(ent.off); return rat(o) + rat(o + 8)/60 + rat(o + 16)/3600; };
+            let lat = dms(g[2]), lon = dms(g[4]);
+            if (g[1] && ascii({ ...g[1], count: 2 }) === "S") lat = -lat;
+            if (g[3] && ascii({ ...g[3], count: 2 }) === "W") lon = -lon;
+            if (lat || lon) res.ll = [lat, lon];
+          }
+        }
+        return res;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      p += 2 + len;
+    }
+  } catch {}
+  return null;
+}
+async function shrinkImage(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.82));
+    return blob || file;
+  } catch { return file; }
+}
+
+/* ---------- state ---------- */
+const S = {
+  finds: [], ready: false, db: null, col: null, assets: null, uid: null,
+  tab: "finds", mode: "list", selected: null,
+  filter: store.get("foray.filter", { species: "", month: "", year: "" }),
+  draft: null, woods: [],
+};
+
+/* ---------- map ---------- */
+const map = L.map("map", { preferCanvas: true, zoomControl: true, minZoom: 7, maxZoom: 19, attributionControl: true, maxBounds: [[52.4, -4.0], [55.2, 1.0]] });
+map.attributionControl.setPrefix(false).addAttribution('Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>');
+const startView = store.get("foray.view", null);
+if (startView) map.setView(startView.c, startView.z); else map.setView(LEEDS, 9);
+map.on("moveend", () => { store.set("foray.view", { c: [map.getCenter().lat, map.getCenter().lng], z: map.getZoom() }); updateLabels(); });
+
+/* panes, bottom to top: imagery, woods, hill shade, contours, roads/rivers (overlayPane), markers */
+const PANES = { raster: 200, woods: 300, shade: 350, contours: 370 };
+for (const [name, z] of Object.entries(PANES)) { const p = map.createPane(name); p.style.zIndex = z; p.style.pointerEvents = "none"; }
+const woodRend = L.canvas({ padding: 0.3, pane: "woods" });
+const lineRend = L.canvas({ padding: 0.3 });
+const contourRend = L.canvas({ padding: 0.3, pane: "contours" });
+
+const base = { woods: L.layerGroup(), parks: L.layerGroup(), water: L.layerGroup(), roads: L.layerGroup(), ring: L.layerGroup().addTo(map) };
+const labelLayer = L.layerGroup().addTo(map);
+const findLayer = L.layerGroup().addTo(map);
+let draftMarker = null;
+let BASE = null;
+
+/* ---------- map layers ---------- */
+const BASEMAPS = {
+  woodland: { name: "Woodland", preset: { woods: true, contours: false, shade: false, roads: true, labels: true } },
+  topo: { name: "Topographic", preset: { woods: true, contours: true, shade: true, roads: true, labels: true } },
+  terrain: { name: "Terrain", preset: { woods: true, contours: false, shade: false, roads: true, labels: true } },
+  sat: { name: "Satellite", preset: { woods: false, contours: false, shade: false, roads: false, labels: true } },
+};
+const OVERLAYS = { woods: "Woodland", contours: "Contours (10 m)", shade: "Hill shading", roads: "Roads & rivers", labels: "Place names" };
+const ATTR = {
+  sat: 'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics and the GIS User Community',
+  dem: 'Elevation: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen; SRTM, EU-DEM and others)',
+};
+const savedLayers = store.get("foray.layers", null);
+S.base = savedLayers && BASEMAPS[savedLayers.base] ? savedLayers.base : "woodland";
+S.show = { ...BASEMAPS[S.base].preset, ...(savedLayers?.show || {}) };
+let LAYERS = null; // manifest from layers/layers.json
+
+const t2lon = (x, z) => x / 2 ** z * 360 - 180;
+const t2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+class Chunked {
+  constructor(key, detailZoom, opts = {}) { this.key = key; this.dz = detailZoom; this.opts = opts; this.group = L.layerGroup(); this.imgs = new Map(); this.on = false; this.ov = null; }
+  get m() { return LAYERS?.[this.key]; }
+  img(id, url, bounds, extra = {}) {
+    if (!this.imgs.has(id)) this.imgs.set(id, L.imageOverlay(url, bounds, { pane: this.opts.pane || "raster", interactive: false, opacity: this.opts.opacity ?? 1, className: this.opts.className || "", ...extra }));
+    return this.imgs.get(id);
+  }
+  show(v) { this.on = v; if (v) { this.group.addTo(map); this.update(); } else this.group.remove(); }
+  update() {
+    if (!this.on || !this.m) return;
+    const m = this.m, z = map.getZoom(), vb = map.getBounds().pad(0.2), want = new Set(["ov"]);
+    if (z >= this.dz) for (const [x, y] of m.chunks) {
+      const b = L.latLngBounds([[t2lat(y + 1, m.cz), t2lon(x, m.cz)], [t2lat(y, m.cz), t2lon(x + 1, m.cz)]]);
+      if (b.intersects(vb)) want.add(`${x}_${y}`);
+    }
+    for (const id of want) {
+      const lyr = id === "ov" ? this.img("ov", `layers/${this.key}/overview.${m.ext}`, m.overview)
+        : this.img(id, `layers/${this.key}/${id}.${m.ext}`, (([x, y]) => [[t2lat(y + 1, m.cz), t2lon(x, m.cz)], [t2lat(y, m.cz), t2lon(x + 1, m.cz)]])(id.split("_").map(Number)));
+      if (!this.group.hasLayer(lyr)) this.group.addLayer(lyr);
+    }
+    this.group.eachLayer(l => { const id = [...this.imgs].find(([, v]) => v === l)?.[0]; if (!want.has(id)) this.group.removeLayer(l); });
+  }
+}
+const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  pane: "raster", maxZoom: 19, maxNativeZoom: 18, keepBuffer: 4, crossOrigin: true,
+});
+const rasters = {
+  terrain: new Chunked("terrain", 11, { className: "lyr-terrain" }),
+  shade: new Chunked("shade", 11, { pane: "shade", opacity: 0.85 }),
+};
+
+/* contours: 50 m index lines load with the layer, 10 m lines once zoomed in */
+const contours = { major: L.layerGroup(), minor: L.layerGroup(), lines: [], loading: {}, loaded: {} };
+async function loadContours(kind, chunk) {
+  const key = chunk ? `minor/${chunk}` : kind;
+  if (contours.loaded[key] || contours.loading[key]) return;
+  contours.loading[key] = true;
+  try {
+    const r = await fetch(chunk ? `layers/contours10/${chunk}.json` : "layers/contours-50m.json"); if (!r.ok) throw new Error(r.status);
+    for (const [h, flat] of await r.json()) {
+      const ll = decode(flat);
+      const pl = L.polyline(ll, { renderer: contourRend, interactive: false, h, major: kind === "major" });
+      pl.addTo(contours[kind]);
+      if (kind === "major") contours.lines.push({ h, ll, b: L.latLngBounds(ll) });
+    }
+    contours.loaded[key] = true; styleBase(); updateLabels();
+  } catch (e) { console.warn("contours", e); }
+  contours.loading[key] = false;
+}
+function updateContours() {
+  const on = S.show.contours;
+  if (on) { loadContours("major"); contours.major.addTo(map); } else contours.major.remove();
+  if (on && map.getZoom() >= 13) {
+    contours.minor.addTo(map);
+    const vb = map.getBounds().pad(0.2);
+    for (const id of LAYERS?.contours10 || []) {
+      const [x, y] = id.split("_").map(Number);
+      if (L.latLngBounds([[t2lat(y + 1, 9), t2lon(x, 9)], [t2lat(y, 9), t2lon(x + 1, 9)]]).intersects(vb)) loadContours("minor", id);
+    }
+  } else contours.minor.remove();
+}
+
+function applyLayers() {
+  S.base === "sat" ? satLayer.addTo(map) : satLayer.remove();
+  rasters.terrain.show(S.base === "terrain");
+  rasters.shade.show(!!S.show.shade && S.base !== "terrain" && S.base !== "sat");
+  for (const [k, on] of [["woods", S.show.woods], ["parks", S.show.woods], ["water", S.show.roads], ["roads", S.show.roads]]) on ? base[k].addTo(map) : base[k].remove();
+  S.show.labels ? labelLayer.addTo(map) : labelLayer.remove();
+  updateContours();
+  const a = map.attributionControl;
+  a.removeAttribution(ATTR.sat); a.removeAttribution(ATTR.dem);
+  if (S.base === "sat") a.addAttribution(ATTR.sat);
+  if (S.base === "terrain" || S.show.shade || S.show.contours) a.addAttribution(ATTR.dem);
+  styleBase(); updateLabels();
+  store.set("foray.layers", { base: S.base, show: S.show });
+}
+
+function styleBase() {
+  const woodStyle = S.base === "sat" ? { color: "#a6e58a", weight: 1, opacity: 0.9, fillOpacity: 0 }
+    : S.base === "terrain" ? { color: cssVar("--wood-edge"), weight: 0.6, fillColor: cssVar("--wood"), fillOpacity: 0.5 }
+    : { color: cssVar("--wood-edge"), weight: 0.6, fillColor: cssVar("--wood"), fillOpacity: 1 };
+  base.woods.eachLayer(l => l.setStyle(woodStyle));
+  const cc = cssVar("--contour");
+  contours.major.eachLayer(l => l.setStyle({ color: cc, weight: 1.1, opacity: 0.85 }));
+  contours.minor.eachLayer(l => l.setStyle({ color: cc, weight: 0.5, opacity: 0.6 }));
+  base.parks.eachLayer(l => l.setStyle({ color: cssVar("--park"), weight: 1.5, dashArray: "6 4", fill: false, opacity: 0.8 }));
+  base.water.eachLayer(l => l.setStyle({ color: cssVar("--water"), weight: 1.6, opacity: 1 }));
+  base.roads.eachLayer(l => l.setStyle({ color: cssVar("--road"), weight: l.options.k === "motorway" ? 2.4 : l.options.k === "trunk" ? 1.8 : 1.2, opacity: 0.9 }));
+  base.ring.eachLayer(l => l.setStyle({ color: cssVar("--muted"), weight: 1.2, dashArray: "2 6", fill: false, opacity: 0.9 }));
+}
+L.circle(LEEDS, { radius: RADIUS_KM * 1000, interactive: false }).addTo(base.ring);
+
+function decode(flat) { const out = []; let a = 0, o = 0; for (let i = 0; i < flat.length; i += 2) { a += flat[i]; o += flat[i+1]; out.push([a/1e5, o/1e5]); } return out; }
+async function loadBase() {
+  try {
+    const r = await fetch("basemap.json"); if (!r.ok) throw new Error(r.status);
+    BASE = await r.json();
+    const rend = lineRend;
+    for (const [name, ring] of BASE.woods) {
+      const ll = decode(ring);
+      L.polygon(ll, { renderer: woodRend, interactive: false, smoothFactor: 1 }).addTo(base.woods);
+      if (name) { let a = 0, o = 0; for (const p of ll) { a += p[0]; o += p[1]; } S.woods.push({ name, c: [a/ll.length, o/ll.length], n: ll.length, bounds: L.latLngBounds(ll) }); }
+    }
+    for (const [name, rings] of BASE.parks || []) for (const ring of rings) L.polyline(decode(ring), { renderer: rend, interactive: false }).addTo(base.parks);
+    for (const line of BASE.rivers) L.polyline(decode(line), { renderer: rend, interactive: false }).addTo(base.water);
+    for (const [k, line] of BASE.roads) L.polyline(decode(line), { renderer: rend, interactive: false, k }).addTo(base.roads);
+    applyLayers();
+    $("#mapLoading").hidden = true;
+    render();
+  } catch (e) {
+    $("#mapLoading").textContent = "Woodland map didn't load. Pins still work.";
+    applyLayers();
+  }
+}
+function updateLabels() {
+  labelLayer.clearLayers();
+  const z = map.getZoom(), b = map.getBounds().pad(0.1);
+  if (!BASE) return;
+  let count = 0;
+  for (const [name, type, a, o] of BASE.places) {
+    if (type === "village" && z < 12) continue;
+    if (type === "town" && z < 10) continue;
+    if (!b.contains([a, o])) continue;
+    if (++count > 260) break;
+    L.marker([a, o], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<span class="lbl ${type}">${esc(name)}</span>`, iconSize: [0, 0] }) }).addTo(labelLayer);
+  }
+  if (S.show.contours && z >= 14 && contours.lines.length) {
+    let c = 0;
+    for (const ln of contours.lines) {
+      if (!b.intersects(ln.b)) continue;
+      const p = ln.ll[Math.floor(ln.ll.length / 2)];
+      if (!b.contains(p)) continue;
+      if (++c > 60) break;
+      L.marker(p, { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<span class="lbl height">${ln.h}</span>`, iconSize: [0, 0] }) }).addTo(labelLayer);
+    }
+  }
+  if (z >= 13 && S.show.woods) {
+    let w = 0;
+    for (const wd of S.woods) {
+      if (!b.contains(wd.c)) continue;
+      if (z < 15 && wd.n < 12) continue;
+      if (++w > 120) break;
+      L.marker(wd.c, { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<span class="lbl wood">${esc(wd.name)}</span>`, iconSize: [0, 0] }) }).addTo(labelLayer);
+    }
+  }
+}
+function nearestWood(ll) {
+  let best = null, bd = Infinity;
+  for (const w of S.woods) {
+    const inside = w.bounds.contains(ll);
+    const d = inside ? 0 : distKm(ll, w.c);
+    if (d < bd) { bd = d; best = w; }
+  }
+  return best && bd < 1.5 ? best.name : "";
+}
+const ctl = L.control({ position: "topright" });
+ctl.onAdd = () => {
+  const d = L.DomUtil.create("div", "mapctl");
+  d.innerHTML = `<button class="btn small" id="layersBtn" aria-expanded="false" aria-controls="layerBox">Layers</button>
+    <div class="layerbox" id="layerBox" hidden>
+      <h4>Base map</h4>
+      <div class="basegrid">${Object.entries(BASEMAPS).map(([k, v]) => `<label><input type="radio" name="basemap" id="base-${k}" value="${k}"><span class="sw sw-${k}"></span>${v.name}</label>`).join("")}</div>
+      <h4>Show</h4>
+      <div class="checks">${Object.entries(OVERLAYS).map(([k, v]) => `<label><input type="checkbox" id="ov-${k}" value="${k}">${v}</label>`).join("")}</div>
+      <div class="note" id="layerNote"></div>
+    </div>
+    <button class="btn small" id="fitBtn" title="Zoom to all visible finds">Fit finds</button><button class="btn small" id="leedsBtn" title="Show the 100 km area">100 km area</button>`;
+  L.DomEvent.disableClickPropagation(d);
+  L.DomEvent.disableScrollPropagation(d);
+  return d;
+};
+ctl.addTo(map);
+function syncLayerBox() {
+  for (const k of Object.keys(BASEMAPS)) $(`#base-${k}`).checked = S.base === k;
+  for (const k of Object.keys(OVERLAYS)) $(`#ov-${k}`).checked = !!S.show[k];
+  $("#ov-shade").disabled = S.base === "terrain" || S.base === "sat";
+  $("#layerNote").textContent = S.base === "sat" ? "Satellite imagery is 10 m resolution: woods, clearings and rides show, single trees don't."
+    : S.base === "terrain" ? "Colour shows height, from green lowland to brown moor tops." : S.show.contours ? "10 m contours appear when you zoom in; heights label at closer zoom." : "";
+}
+$("#layersBtn").onclick = () => { const box = $("#layerBox"); box.hidden = !box.hidden; $("#layersBtn").setAttribute("aria-expanded", !box.hidden); syncLayerBox(); };
+document.querySelectorAll('input[name="basemap"]').forEach(r => r.onchange = () => { S.base = r.value; S.show = { ...BASEMAPS[S.base].preset }; applyLayers(); syncLayerBox(); });
+Object.keys(OVERLAYS).forEach(k => $(`#ov-${k}`).onchange = (e) => { S.show[k] = e.target.checked; applyLayers(); syncLayerBox(); });
+map.on("moveend", () => { Object.values(rasters).forEach(r => r.update()); updateContours(); });
+applyLayers();
+fetch("layers/layers.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { LAYERS = m; Object.values(rasters).forEach(r => r.update()); updateContours(); } }).catch(() => {});
+$("#leedsBtn").onclick = () => map.fitBounds(L.latLng(LEEDS).toBounds(RADIUS_KM * 2000));
+$("#fitBtn").onclick = () => { const f = filtered(); if (!f.length) return; map.fitBounds(L.latLngBounds(f.map(x => [x.lat, x.lng])).pad(0.2), { maxZoom: 15 }); };
+
+map.on("click", (e) => { if (S.mode === "form") setDraftLocation([e.latlng.lat, e.latlng.lng], "map"); });
+
+/* theme changes restyle canvas layers */
+const mq = matchMedia("(prefers-color-scheme: dark)");
+const restyle = () => { styleBase(); renderPins(); };
+mq.addEventListener?.("change", restyle);
+new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* ---------- data ---------- */
+function setSync(state, text) { $("#sync").dataset.state = state; $("#syncText").textContent = text; }
+const FB = "https://www.gstatic.com/firebasejs/10.14.1/";
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+/* Firestore keeps writes queued while offline and only resolves once the server has them.
+   Wait briefly so errors (e.g. permissions) still surface, then carry on: the write syncs when signal returns. */
+async function soft(p) {
+  p.catch(e => { console.error(e); setSync("off", "Save failed"); });
+  await Promise.race([p, sleep(1500)]);
+}
+function blobToDataUrl(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
+/* Photos live in Firestore (no paid Storage bucket needed); a document holds up to 1 MiB, so keep each under ~900 KB. */
+async function photoData(file) {
+  let bmp; try { bmp = await createImageBitmap(file); } catch { const d = await blobToDataUrl(file); if (d.length < 950000) return d; throw new Error("This photo format can't be read here; try a JPEG"); }
+  for (const [px, q] of [[1600, 0.82], [1400, 0.74], [1100, 0.68], [800, 0.62]]) {
+    const k = Math.min(1, px / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const d = c.toDataURL("image/jpeg", q);
+    if (d.length < 950000) return d;
+  }
+  throw new Error("Photo too large");
+}
+const PHOTOS = new Map(), PHOTO_LOADING = new Set();
+function photoUrl(id) {
+  if (PHOTOS.has(id)) return PHOTOS.get(id);
+  if (!PHOTO_LOADING.has(id) && S.fb && S.user) {
+    PHOTO_LOADING.add(id);
+    const { F, db } = S.fb;
+    F.getDoc(F.doc(db, "users", S.user.uid, "photos", id)).then(snap => {
+      const d = snap.data()?.data; if (!d) return;
+      PHOTOS.set(id, d);
+      document.querySelectorAll(`img[data-pid="${CSS.escape(id)}"]`).forEach(img => img.src = d);
+    }).catch(e => console.warn("photo", id, e)).finally(() => PHOTO_LOADING.delete(id));
+  }
+  return "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+}
+async function signIn() {
+  const { A, auth } = S.fb; S.authError = "";
+  const provider = new A.GoogleAuthProvider();
+  try { await A.signInWithPopup(auth, provider); }
+  catch (e) {
+    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) return A.signInWithRedirect(auth, provider);
+    if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") { S.authError = e.code || e.message; render(); }
+  }
+}
+async function signOut() { S.selected = null; S.mode = "list"; await S.fb.A.signOut(S.fb.auth); }
+$("#sync").onclick = () => { if (S.user && S.mode !== "form") { S.mode = "account"; render(); } };
+$("#sync").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#sync").onclick(); } };
+
+async function connect() {
+  const cfg = window.FORAY_FIREBASE;
+  if (!cfg?.apiKey || /PASTE/i.test(cfg.apiKey)) { S.ready = true; S.setup = true; setSync("off", "Not set up"); render(); return; }
+  try {
+    const [{ initializeApp }, A, F] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+    const app = initializeApp(cfg);
+    const auth = A.getAuth(app);
+    let db;
+    try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
+    catch { db = F.getFirestore(app); }
+    S.fb = { A, F, auth, db };
+    A.getRedirectResult(auth).catch(e => { S.authError = e.code || e.message; render(); });
+    let unsub = null;
+    A.onAuthStateChanged(auth, (u) => {
+      unsub?.(); unsub = null;
+      S.user = u; S.finds = []; S.col = null; S.assets = null; PHOTOS.clear();
+      if (!u) { S.ready = true; setSync("off", "Signed out"); renderPins(); render(); return; }
+      S.ready = false; setSync("wait", "Loading…"); render();
+      const finds = F.collection(db, "users", u.uid, "finds");
+      const photos = F.collection(db, "users", u.uid, "photos");
+      S.col = {
+        doc: (id) => ({ update: (d) => soft(F.updateDoc(F.doc(finds, id), d)), delete: () => soft(F.deleteDoc(F.doc(finds, id))) }),
+        add: async (d) => { const ref = F.doc(finds); await soft(F.setDoc(ref, d)); return ref; },
+      };
+      S.assets = {
+        upload: async (file) => { const data = await photoData(file); const ref = F.doc(photos); await soft(F.setDoc(ref, { data, created: Date.now() })); PHOTOS.set(ref.id, data); return { id: ref.id }; },
+        delete: (id) => soft(F.deleteDoc(F.doc(photos, id))),
+      };
+      unsub = F.onSnapshot(finds, { includeMetadataChanges: true }, (snap) => {
+        S.finds = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => typeof f.lat === "number");
+        S.finds.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || 0) - (a.created || 0));
+        S.ready = true;
+        const pending = snap.metadata.hasPendingWrites, cached = snap.metadata.fromCache;
+        setSync(pending ? "wait" : cached ? "wait" : "live", pending ? (navigator.onLine ? "Saving…" : "Saved offline") : cached ? "Offline" : "Synced");
+        renderPins(); if (S.mode !== "form") render(); else refreshSpecies();
+      }, (err) => { setSync("off", "Sync error"); S.ready = true; S.authError = err.code || err.message; render(); console.error(err); });
+    });
+  } catch (e) {
+    console.error(e);
+    S.ready = true; S.loadError = e.message || String(e); setSync("off", "Offline"); render();
+  }
+}
+
+function filtered() {
+  const { species, month, year } = S.filter;
+  return S.finds.filter(f => (!species || f.species === species) && (!month || +f.date?.slice(5, 7) === +month) && (!year || f.date?.slice(0, 4) === year));
+}
+function refreshSpecies() {
+  const used = [...new Set(S.finds.map(f => f.species))];
+  const all = [...new Set([...used, ...SPECIES.map(s => s[0])])];
+  $("#speciesList").innerHTML = all.map(s => `<option value="${esc(s)}">${LATIN[s] ? esc(LATIN[s]) : ""}</option>`).join("");
+}
+
+/* ---------- pins ---------- */
+function pinIcon(f, sel) { return L.divIcon({ className: "", html: `<div class="find-pin${sel ? " sel" : ""}" style="background:${speciesColour(f.species)}"></div>`, iconSize: sel ? [24, 24] : [18, 18], iconAnchor: sel ? [12, 26] : [9, 20] }); }
+function renderPins() {
+  findLayer.clearLayers();
+  for (const f of filtered()) {
+    const sel = S.selected === f.id;
+    const m = L.marker([f.lat, f.lng], { icon: pinIcon(f, sel), title: `${f.species}, ${fmtDate(f.date)}`, zIndexOffset: sel ? 1000 : 0, riseOnHover: true });
+    m.on("click", () => { if (S.mode === "form") return; S.selected = f.id; S.mode = "detail"; S.tab = "finds"; renderPins(); render(); });
+    m.addTo(findLayer);
+  }
+}
+
+/* ---------- panel rendering ---------- */
+const view = $("#view");
+function setTab(t) { S.tab = t; if (S.mode !== "form") S.mode = t === "finds" && S.selected ? S.mode : "list"; $("#tabFinds").setAttribute("aria-selected", t === "finds"); $("#tabStats").setAttribute("aria-selected", t === "stats"); render(); }
+$("#tabFinds").onclick = () => { if (S.mode === "form") return; S.mode = "list"; setTab("finds"); };
+$("#tabStats").onclick = () => { if (S.mode === "form") return; S.mode = "list"; setTab("stats"); };
+$("#addBtn").onclick = () => openForm(null);
+
+function render() {
+  $("#tabFinds").setAttribute("aria-selected", S.tab === "finds");
+  $("#tabStats").setAttribute("aria-selected", S.tab === "stats");
+  $("#addBtn").disabled = S.mode === "form" || !S.col;
+  $("#hint").hidden = S.mode !== "form";
+  if (S.mode === "form") return;
+  if (S.mode === "account") return renderAccount();
+  if (S.mode === "detail" && S.selected) return renderDetail();
+  if (S.tab === "stats") return renderStats();
+  renderList();
+}
+
+function filterBar() {
+  const species = [...new Set(S.finds.map(f => f.species))].sort();
+  const years = [...new Set(S.finds.map(f => f.date?.slice(0, 4)).filter(Boolean))].sort().reverse();
+  return `<div class="filters">
+    <label class="field"><span>Species</span><select id="fSpecies"><option value="">All species</option>${species.map(s => `<option ${s === S.filter.species ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+    <label class="field"><span>Month</span><select id="fMonth"><option value="">Any month</option>${MONTHS.map((m, i) => `<option value="${i+1}" ${String(i+1) === String(S.filter.month) ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+    <label class="field"><span>Year</span><select id="fYear"><option value="">Any year</option>${years.map(y => `<option ${y === S.filter.year ? "selected" : ""}>${y}</option>`).join("")}</select></label>
+  </div>`;
+}
+function bindFilters() {
+  const upd = () => { S.filter = { species: $("#fSpecies").value, month: $("#fMonth").value, year: $("#fYear").value }; store.set("foray.filter", S.filter); renderPins(); render(); };
+  ["#fSpecies", "#fMonth", "#fYear"].forEach(id => $(id).onchange = upd);
+}
+
+function renderList() {
+  if (!S.ready) { view.innerHTML = `<p class="summary">Loading your finds…</p>`; return; }
+  if (!S.col) {
+    if (S.setup) view.innerHTML = `<div class="notice warn"><b>Almost there: Firebase isn't connected yet.</b> Paste your Firebase web config into <span class="mono">config.js</span> (see README.md), then reload.</div>`;
+    else if (S.loadError) view.innerHTML = `<div class="notice warn"><b>Couldn't reach the sign-in service.</b> Check your connection and reload. The map still works offline.</div>`;
+    else {
+      view.innerHTML = `<div class="empty"><h3>Sign in to see your finds</h3>
+        <p>Your finds and photos are private to your Google account and sync between your phone and computer. Once signed in, you can log finds with no signal; they upload when you're back in range.</p>
+        <div class="row"><button class="btn primary" id="signInBtn">Sign in with Google</button></div>
+        ${S.authError ? `<p class="summary" style="color:var(--danger)">Sign-in failed (${esc(S.authError)}). If this says unauthorized-domain, add this site's address under Firebase → Authentication → Settings → Authorised domains.</p>` : ""}</div>`;
+      $("#signInBtn").onclick = signIn;
+    }
+    return;
+  }
+  if (!S.finds.length) {
+    view.innerHTML = `<div class="empty"><h3>No finds logged yet</h3>
+      <p>Your finds will appear here and as pins on the map, coloured by species.</p>
+      <p>Tap <b>+ Log a find</b>, then tap the spot on the map, use your location, or pick a photo that has GPS in it. Add the species, date, how many you found, notes and photos.</p>
+      <div class="row"><button class="btn primary" id="emptyAdd">+ Log your first find</button></div></div>`;
+    $("#emptyAdd").onclick = () => openForm(null);
+    return;
+  }
+  const list = filtered();
+  const sp = new Set(list.map(f => f.species)).size;
+  view.innerHTML = `${filterBar()}
+    <div class="summary">${list.length} find${list.length === 1 ? "" : "s"} of ${sp} species${list.length !== S.finds.length ? ` (of ${S.finds.length} in total)` : ""}</div>
+    <div class="list">${list.map(f => `
+      <button class="item" data-id="${esc(f.id)}" ${S.selected === f.id ? 'aria-current="true"' : ""}>
+        <span class="swatch" style="background:${speciesColour(f.species)}"></span>
+        <span><span class="sp">${esc(f.species)}</span><br><span class="meta">${esc(f.place || fromLeeds([f.lat, f.lng]))}${f.abundance ? " · " + esc(f.abundance) : ""}${f.photos?.length ? ` · ${f.photos.length} photo${f.photos.length > 1 ? "s" : ""}` : ""}</span></span>
+        <span class="date">${esc(fmtDate(f.date))}</span>
+      </button>`).join("") || `<p class="summary">No finds match these filters.</p>`}</div>`;
+  bindFilters();
+  view.querySelectorAll(".item").forEach(el => el.onclick = () => selectFind(el.dataset.id, true));
+}
+function selectFind(id, fly) {
+  const f = S.finds.find(x => x.id === id); if (!f) return;
+  S.selected = id; S.mode = "detail"; renderPins(); render();
+  if (fly) map.flyTo([f.lat, f.lng], Math.max(map.getZoom(), 14), { duration: 0.6 });
+}
+
+function renderDetail() {
+  const f = S.finds.find(x => x.id === S.selected);
+  if (!f) { S.mode = "list"; S.selected = null; return render(); }
+  const gr = OSGB.gridRef(f.lat, f.lng, 10);
+  const latin = LATIN[f.species];
+  view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
+    <div class="row"><button class="btn small" id="back">← All finds</button></div>
+    <div><h2>${esc(f.species)}</h2>${latin ? `<div class="latin">${esc(latin)}</div>` : ""}</div>
+    <dl class="facts">
+      <dt>Found</dt><dd>${esc(fmtDate(f.date))}</dd>
+      ${f.abundance ? `<dt>Amount</dt><dd>${esc(f.abundance)}</dd>` : ""}
+      ${f.place ? `<dt>Place</dt><dd>${esc(f.place)}</dd>` : ""}
+      <dt>Grid ref</dt><dd class="mono">${esc(gr || "Outside GB grid")}</dd>
+      <dt>Lat, long</dt><dd class="mono">${f.lat.toFixed(5)}, ${f.lng.toFixed(5)} <button class="btn small" id="copyLL" style="margin-left:4px">Copy</button></dd>
+      <dt>From Leeds</dt><dd>${esc(fromLeeds([f.lat, f.lng]))}</dd>
+    </dl>
+    ${f.notes ? `<div class="notes">${esc(f.notes)}</div>` : ""}
+    ${f.photos?.length ? `<div class="photos">${f.photos.map(p => `<figure><img src="${photoUrl(p)}" data-pid="${esc(p)}" alt="Photo of ${esc(f.species)}"></figure>`).join("")}</div>` : ""}
+    <div class="row">
+      <a class="btn small" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}" target="_blank" rel="noopener">Directions</a>
+      <a class="btn small" href="https://explore.osmaps.com/pin?lat=${f.lat}&lon=${f.lng}&zoom=16" target="_blank" rel="noopener">Open in OS Maps</a>
+    </div>
+    <div class="row" id="actions"><button class="btn" id="editBtn">Edit</button><button class="btn danger" id="delBtn">Delete</button></div>
+  </div>`;
+  $("#back").onclick = () => { S.mode = "list"; S.selected = null; renderPins(); render(); };
+  $("#copyLL").onclick = async (e) => { const t = `${f.lat.toFixed(5)}, ${f.lng.toFixed(5)}`; try { await navigator.clipboard.writeText(t); e.target.textContent = "Copied"; } catch { e.target.textContent = t; } };
+  $("#editBtn").onclick = () => openForm(f);
+  $("#delBtn").onclick = () => {
+    $("#actions").innerHTML = `<span>Delete this find and its photos?</span><button class="btn danger solid" id="delYes">Delete</button><button class="btn" id="delNo">Keep</button>`;
+    $("#delNo").onclick = renderDetail;
+    $("#delYes").onclick = async () => {
+      $("#delYes").disabled = true;
+      try {
+        await S.col.doc(f.id).delete();
+        for (const p of f.photos || []) { try { await S.assets?.delete(p); } catch {} }
+        S.selected = null; S.mode = "list"; render();
+      } catch (e) { $("#actions").innerHTML = `<span class="summary" style="color:var(--danger)">Couldn't delete: ${esc(e.message || e.code)}. Try again.</span>`; }
+    };
+  };
+  view.querySelectorAll(".photos img").forEach(img => img.onclick = () => lightbox(img.src));
+}
+function lightbox(src) { const d = document.createElement("div"); d.className = "lightbox"; d.innerHTML = `<img src="${esc(src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
+
+function renderAccount() {
+  if (!S.user) { S.mode = "list"; return render(); }
+  view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
+    <button class="btn small" id="back" style="align-self:flex-start">← Back</button>
+    <div><h3 style="margin:0 0 4px">Account</h3><p class="summary">Signed in as ${esc(S.user.email || S.user.displayName || "you")}. ${S.finds.length} find${S.finds.length === 1 ? "" : "s"} stored.</p></div>
+    <div class="row"><button class="btn" id="exportBtn">Download a backup (JSON)</button><button class="btn danger" id="signOutBtn">Sign out</button></div>
+  </div>`;
+  $("#back").onclick = () => { S.mode = "list"; render(); };
+  $("#signOutBtn").onclick = signOut;
+  $("#exportBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), finds: S.finds }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `foray-log-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+}
+function renderStats() {
+  if (!S.finds.length) { view.innerHTML = `<div class="empty"><h3>Seasons fill in as you log</h3><p>This tab shows which months each species turns up, and your most logged species.</p></div>`; return; }
+  const list = filtered();
+  const byMonth = Array(12).fill(0); list.forEach(f => byMonth[+f.date.slice(5, 7) - 1]++);
+  const max = Math.max(1, ...byMonth);
+  const bySp = {}; list.forEach(f => { (bySp[f.species] ||= { n: 0, months: new Set(), places: new Set() }); bySp[f.species].n++; bySp[f.species].months.add(+f.date.slice(5, 7)); bySp[f.species].places.add(f.place || OSGB.gridRef(f.lat, f.lng, 4)); });
+  const sps = Object.entries(bySp).sort((a, b) => b[1].n - a[1].n);
+  const top = sps[0]?.[1].n || 1;
+  const spots = new Set(list.map(f => OSGB.gridRef(f.lat, f.lng, 4))).size;
+  view.innerHTML = `${filterBar()}<div class="stats" style="display:flex;flex-direction:column;gap:14px">
+    <div class="kpis"><div class="kpi"><b>${list.length}</b><span>Finds</span></div><div class="kpi"><b>${sps.length}</b><span>Species</span></div><div class="kpi" title="Distinct 1 km grid squares"><b>${spots}</b><span>1 km squares</span></div></div>
+    <h3 class="sec">Finds by month</h3>
+    <div><div class="bars">${byMonth.map((n, i) => `<div class="b ${n ? "" : "zero"}" style="height:${n ? Math.max(4, n/max*100) : 2}%" title="${MONTHS[i]}: ${n}"></div>`).join("")}</div>
+    <div class="barlabels">${MONTHS.map(m => `<span>${m[0]}</span>`).join("")}</div></div>
+    <h3 class="sec">By species</h3>
+    <div class="splist">${sps.map(([name, d]) => `<div class="sprow"><span class="swatch" style="background:${speciesColour(name)}"></span><span>${esc(name)}</span><span class="mono">${d.n}</span>
+      <div class="track"><div class="fill" style="width:${d.n/top*100}%;background:${speciesColour(name)}"></div></div>
+      <div class="months">${[...d.months].sort((a, b) => a - b).map(m => MONTHS[m-1]).join(", ")} · ${d.places.size} spot${d.places.size > 1 ? "s" : ""}</div></div>`).join("")}</div>
+  </div>`;
+  bindFilters();
+}
+
+/* ---------- log / edit form ---------- */
+let form = null;
+function openForm(f) {
+  S.mode = "form"; S.tab = "finds";
+  form = { editing: f?.id || null, ll: f ? [f.lat, f.lng] : null, source: f ? "saved" : null, keep: [...(f?.photos || [])], removed: [], newPhotos: [], placeTouched: !!f?.place };
+  const hint = $("#hint"); hint.textContent = "Tap the map where you found it"; hint.hidden = false;
+  view.innerHTML = `<form class="form" id="findForm" novalidate>
+    <h2>${f ? "Edit find" : "Log a find"}</h2>
+    <div class="locbox">
+      <div class="where" id="locWhere">No location yet</div>
+      <div class="msg" id="locMsg">Tap the map, or use one of these:</div>
+      <div class="row"><button type="button" class="btn small" id="gpsBtn">Use my location</button>
+        <label class="btn small" for="exifIn">From a photo's GPS</label><input type="file" id="exifIn" accept="image/*" hidden></div>
+      <div class="row"><input type="text" id="coordIn" placeholder="Grid ref (SE 2934 3366) or lat, long" style="flex:1"><button type="button" class="btn small" id="coordBtn">Set</button></div>
+    </div>
+    <label class="field"><span>Species</span><input type="text" id="spIn" list="speciesList" autocomplete="off" required placeholder="e.g. Chanterelle" value="${esc(f?.species || "")}"></label>
+    <div class="two">
+      <label class="field"><span>Date found</span><input type="date" id="dateIn" required value="${esc(f?.date || today())}" max="${today()}"></label>
+      <label class="field"><span>How many</span><select id="abIn"><option value="">Not recorded</option>${ABUNDANCE.map(a => `<option ${a === f?.abundance ? "selected" : ""}>${a}</option>`).join("")}</select></label>
+    </div>
+    <label class="field"><span>Place name</span><input type="text" id="placeIn" placeholder="Filled from the nearest named wood" value="${esc(f?.place || "")}"></label>
+    <label class="field"><span>Notes</span><textarea id="notesIn" placeholder="Habitat, host tree, condition, what you picked…">${esc(f?.notes || "")}</textarea></label>
+    <div class="field"><span>Photos</span>
+      <div class="photos" id="photoGrid"></div>
+      <div class="row"><label class="btn small" for="photoIn">Add photos</label><input type="file" id="photoIn" accept="image/*" multiple hidden>${S.assets ? "" : `<span class="summary">Sign in to add photos.</span>`}</div>
+    </div>
+    <div class="msg" id="formErr" style="color:var(--danger)"></div>
+    <div class="row"><button class="btn primary" type="submit" id="saveBtn">${f ? "Save changes" : "Save find"}</button><button class="btn" type="button" id="cancelBtn">Cancel</button></div>
+  </form>`;
+  refreshSpecies();
+  if (form.ll) setDraftLocation(form.ll, "saved");
+  renderPhotoGrid();
+  $("#placeIn").oninput = () => { form.placeTouched = true; };
+  $("#cancelBtn").onclick = closeForm;
+  $("#gpsBtn").onclick = useGps;
+  $("#coordBtn").onclick = () => { const ll = parseCoords($("#coordIn").value); if (ll) setDraftLocation(ll, "typed"); else locMsg("Couldn't read that. Try a grid ref like SE 2934 3366 or 53.80, -1.55.", true); };
+  $("#coordIn").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); $("#coordBtn").click(); } };
+  $("#exifIn").onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const ex = await readExif(file);
+    if (ex?.ll) { setDraftLocation(ex.ll, "photo"); if (ex.date && !f) $("#dateIn").value = ex.date; addPhotos([file]); }
+    else locMsg("That photo has no GPS data. Your phone may strip location when sharing; tap the map instead.", true);
+    e.target.value = "";
+  };
+  $("#photoIn").onchange = async (e) => {
+    const files = [...e.target.files]; e.target.value = "";
+    if (!form.ll || !form.editing) for (const file of files) { const ex = await readExif(file); if (ex?.ll && !form.ll) { setDraftLocation(ex.ll, "photo"); if (ex.date && !form.editing) $("#dateIn").value = ex.date; break; } }
+    addPhotos(files);
+  };
+  $("#findForm").onsubmit = saveForm;
+  render();
+}
+function locMsg(t, err) { const m = $("#locMsg"); if (m) { m.textContent = t; m.classList.toggle("err", !!err); } }
+function setDraftLocation(ll, source) {
+  if (!form) return;
+  form.ll = ll; form.source = source;
+  if (!draftMarker) {
+    draftMarker = L.marker(ll, { draggable: true, icon: L.divIcon({ className: "", html: `<div class="draft-pin"></div>`, iconSize: [26, 26], iconAnchor: [13, 13] }), zIndexOffset: 2000 }).addTo(map);
+    draftMarker.on("dragend", () => { const p = draftMarker.getLatLng(); setDraftLocation([p.lat, p.lng], "map"); });
+  } else draftMarker.setLatLng(ll);
+  const gr = OSGB.gridRef(ll[0], ll[1], 8);
+  $("#locWhere").innerHTML = `<span class="mono">${esc(gr || ll.map(n => n.toFixed(5)).join(", "))}</span> · ${esc(fromLeeds(ll))}`;
+  const far = distKm(LEEDS, ll) > RADIUS_KM;
+  locMsg(({ map: "Placed on the map. Drag the pin to fine-tune.", gps: "Set from your location. Drag the pin to fine-tune.", photo: "Set from the photo's GPS. Drag the pin to fine-tune.", typed: "Set from the coordinates. Drag the pin to fine-tune.", saved: "Saved location. Tap the map or drag the pin to move it." })[source] + (far ? " This is outside the 100 km area." : ""), false);
+  if (!form.placeTouched) { const w = nearestWood(ll); $("#placeIn").value = w; }
+  if (!map.getBounds().pad(-0.1).contains(ll)) map.setView(ll, Math.max(map.getZoom(), 14));
+}
+function useGps() {
+  if (!navigator.geolocation) return locMsg("Location isn't available here. Tap the map, or use a photo's GPS.", true);
+  locMsg("Finding your location…");
+  navigator.geolocation.getCurrentPosition(
+    (p) => { setDraftLocation([p.coords.latitude, p.coords.longitude], "gps"); map.setView([p.coords.latitude, p.coords.longitude], 16); },
+    (e) => locMsg(e.code === 1 ? "Location permission is off for this site. Allow it in your browser settings, or tap the map instead." : "Couldn't get a GPS fix. Try again in the open, or tap the map.", true),
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+}
+function addPhotos(files) {
+  for (const file of files) { if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) continue; form.newPhotos.push({ file, url: URL.createObjectURL(file) }); }
+  renderPhotoGrid();
+}
+function renderPhotoGrid() {
+  const g = $("#photoGrid"); if (!g) return;
+  g.innerHTML = form.keep.map((id, i) => `<figure><img src="${photoUrl(id)}" data-pid="${esc(id)}" alt=""><button type="button" class="rm" data-k="${i}" aria-label="Remove photo">×</button></figure>`).join("")
+    + form.newPhotos.map((p, i) => `<figure><img src="${p.url}" alt=""><span class="pending">${p.status || "Uploads on save"}</span><button type="button" class="rm" data-n="${i}" aria-label="Remove photo">×</button></figure>`).join("");
+  g.querySelectorAll(".rm").forEach(b => b.onclick = () => {
+    if (b.dataset.k != null) form.removed.push(...form.keep.splice(+b.dataset.k, 1));
+    else { const [p] = form.newPhotos.splice(+b.dataset.n, 1); URL.revokeObjectURL(p.url); }
+    renderPhotoGrid();
+  });
+  g.hidden = !form.keep.length && !form.newPhotos.length;
+}
+async function saveForm(e) {
+  e.preventDefault();
+  const err = $("#formErr"); err.textContent = "";
+  const species = $("#spIn").value.trim(), date = $("#dateIn").value;
+  if (!form.ll) { err.textContent = "Set a location first: tap the map where you found it."; return; }
+  if (!species) { err.textContent = "Add the species."; $("#spIn").focus(); return; }
+  if (!date) { err.textContent = "Add the date you found it."; return; }
+  const btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const uploaded = [];
+    for (const p of form.newPhotos) {
+      if (!S.assets) break;
+      p.status = "Uploading…"; renderPhotoGrid();
+      const blob = await shrinkImage(p.file);
+      const r = await S.assets.upload(blob);
+      uploaded.push(r.id); p.status = "Uploaded"; renderPhotoGrid();
+    }
+    const data = {
+      species, date, lat: +form.ll[0].toFixed(6), lng: +form.ll[1].toFixed(6),
+      abundance: $("#abIn").value, place: $("#placeIn").value.trim(), notes: $("#notesIn").value.trim(),
+      photos: [...form.keep, ...uploaded], gridRef: OSGB.gridRef(form.ll[0], form.ll[1], 10), updated: Date.now(),
+    };
+    let id = form.editing;
+    if (id) await S.col.doc(id).update(data);
+    else { data.created = Date.now(); const ref = await S.col.add(data); id = ref.id; }
+    for (const r of form.removed) { try { await S.assets?.delete(r); } catch {} }
+    S.selected = id; closeForm(true);
+  } catch (ex) {
+    btn.disabled = false; btn.textContent = form.editing ? "Save changes" : "Save find";
+    err.textContent = `Couldn't save: ${ex.message || ex.code || ex}. Check your signal and try again.`;
+  }
+}
+function closeForm(saved) {
+  if (draftMarker) { map.removeLayer(draftMarker); draftMarker = null; }
+  form?.newPhotos.forEach(p => URL.revokeObjectURL(p.url));
+  form = null;
+  S.mode = saved === true && S.selected ? "detail" : (S.selected ? "detail" : "list");
+  renderPins(); render();
+}
+
+render();
+connect();
+loadBase();
+})();
+</script>
+</body>
+</html>
