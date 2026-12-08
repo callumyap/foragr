@@ -117,7 +117,7 @@ header.top {
 .filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field > span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
-input[type="text"], input[type="date"], select, textarea {
+input[type="text"], input[type="search"], input[type="date"], select, textarea {
   width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 7px; padding: 8px 10px; min-width: 0;
 }
 textarea { min-height: 72px; resize: vertical; }
@@ -133,6 +133,27 @@ textarea { min-height: 72px; resize: vertical; }
 .spname { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .spname b { font-weight: 600; font-size: 0.9rem; }
 .spname i { color: var(--muted); font-size: 0.78rem; }
+.spname small { color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+.spimg img.own, .dbpic img.own { object-fit: cover; border-radius: 10px; filter: none; }
+.tabs .tab, .tabs .btn { white-space: nowrap; flex: none; }
+.tabs:not(.compact) .tl-short, .tabs.compact .tl-long { display: none; }
+.tabs.compact .tab { padding-left: 7px; padding-right: 7px; }
+.dbtop { display: flex; gap: 8px; align-items: center; }
+.dbtop input { flex: 1; min-width: 0; }
+.dblist { list-style: none; margin: 0; padding: 0; }
+.dbitem { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 6px 4px; cursor: pointer; color: inherit; font: inherit; border-radius: 6px; }
+.dbitem:hover { background: var(--bg); }
+.dbitem .spimg { width: 56px; height: 56px; }
+.dblist li.none { color: var(--muted); font-size: 0.85rem; padding: 8px; }
+.dbhead { display: flex; gap: 14px; align-items: center; }
+.dbhead i { color: var(--muted); }
+.dbpic { flex: none; width: 112px; height: 112px; display: grid; place-items: center; }
+.dbpic img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.25)); }
+.dbpic .mush { width: 64px; height: 64px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--moss); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.photos .mk, .photos .mainbadge { position: absolute; left: 4px; bottom: 4px; border: 0; border-radius: 4px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.68rem; font-weight: 600; padding: 2px 6px; }
+.photos .mk { cursor: pointer; }
+.photos .mainbadge { background: var(--moss); color: var(--moss-ink); }
 .spfoot { flex: none; border-top: 1px solid var(--line); padding: 6px 10px; font-size: 0.72rem; color: var(--muted); }
 .spfoot a { color: inherit; }
 
@@ -286,6 +307,7 @@ a.btn { color: inherit; text-decoration: none; }
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tabFinds" aria-selected="true">Spots</button>
         <button class="tab" role="tab" id="tabStats" aria-selected="false">Seasons</button>
+        <button class="tab" role="tab" id="tabDb" aria-selected="false" aria-label="Mushroom database"><span class="tl-long">Mushroom database</span><span class="tl-short">Mushrooms</span></button>
         <span class="grow"></span>
         <button class="btn primary small" id="addBtn" style="margin-bottom:8px">+ Log find</button>
       </div>
@@ -321,7 +343,6 @@ const SPECIES = [
   ["Saffron Milkcap","Lactarius deliciosus"],["Charcoal Burner","Russula cyanoxantha"],["Dryad's Saddle","Cerioporus squamosus"],
   ["Porcelain Fungus","Oudemansiella mucida"],["Wrinkled Peach","Rhodotus palmatus"],["Blusher","Amanita rubescens"]
 ];
-const LATIN = Object.fromEntries(SPECIES);
 const PALETTE = ["#d38b0f","#2e7d5b","#8e4fb3","#c0392b","#2c6fb7","#b5832a","#5a8f29","#c2577f","#3a8f99","#7b5e3b","#d3643b","#4f5fb3"];
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -437,6 +458,7 @@ async function readExif(file) {
   } catch {}
   return null;
 }
+const NO_UPLOAD = "Sign in to add photos.";
 async function shrinkImage(file) {
   try {
     const bmp = await createImageBitmap(file);
@@ -450,7 +472,7 @@ async function shrinkImage(file) {
 
 /* ---------- state ---------- */
 const S = {
-  spots: [], chartYear: null, ready: false, db: null, col: null, assets: null, uid: null,
+  spots: [], species: [], spCol: null, mdb: { sel: null, q: "" }, chartYear: null, ready: false, db: null, col: null, assets: null, uid: null,
   tab: "finds", mode: "list", selected: null,
   filter: store.get("foray.filter", { species: "", month: "", year: "" }),
   draft: null, woods: [],
@@ -869,10 +891,10 @@ async function connect() {
     catch { db = F.getFirestore(app); }
     S.fb = { A, F, auth, db };
     A.getRedirectResult(auth).catch(e => { S.authError = e.code || e.message; render(); });
-    let unsub = null;
+    let unsub = null, unsubSp = null;
     A.onAuthStateChanged(auth, (u) => {
-      unsub?.(); unsub = null;
-      S.user = u; S.denied = false; S.spots = []; S.col = null; S.assets = null; PHOTOS.clear();
+      unsub?.(); unsub = null; unsubSp?.(); unsubSp = null;
+      S.user = u; S.denied = false; S.spots = []; S.species = []; S.col = null; S.spCol = null; S.assets = null; PHOTOS.clear();
       if (!u) { S.ready = true; setSync("off", "Signed out"); renderPins(); render(); return; }
       S.ready = false; setSync("wait", "Loading…"); render();
       const finds = F.collection(db, "users", u.uid, "spots");
@@ -885,6 +907,16 @@ async function connect() {
         upload: async (file) => { const data = await photoData(file); const ref = F.doc(photos); await soft(F.setDoc(ref, { data, created: Date.now() })); PHOTOS.set(ref.id, data); return { id: ref.id }; },
         delete: (id) => soft(F.deleteDoc(F.doc(photos, id))),
       };
+      // the mushroom database: your own mushrooms, and your changes to the built-in ones
+      const species = F.collection(db, "users", u.uid, "species");
+      S.spCol = {
+        doc: (id) => ({ update: (d) => soft(F.updateDoc(F.doc(species, id), d)), delete: () => soft(F.deleteDoc(F.doc(species, id))) }),
+        add: async (d) => { const ref = F.doc(species); await soft(F.setDoc(ref, d)); return ref; },
+      };
+      unsubSp = F.onSnapshot(species, (snap) => {
+        S.species = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (S.mode !== "form") render(); else refreshSpecies();
+      }, (err) => console.warn("species", err.code || err));
       migrateFinds(F, db, u.uid, finds);
       unsub = F.onSnapshot(finds, { includeMetadataChanges: true }, (snap) => {
         S.spots = sortSpots(snap.docs.map(d => toSpot(d.id, d.data())).filter(Boolean));
@@ -894,7 +926,7 @@ async function connect() {
         renderPins(); if (S.mode !== "form") render(); else refreshSpecies();
       }, (err) => {
         // Firestore rules only let approved Google accounts in; anyone else lands here.
-        if (err.code === "permission-denied") { S.denied = true; S.col = null; S.assets = null; S.ready = true; setSync("off", "Not approved"); renderPins(); render(); return; }
+        if (err.code === "permission-denied") { S.denied = true; S.col = null; S.spCol = null; S.assets = null; S.ready = true; setSync("off", "Not approved"); renderPins(); render(); return; }
         setSync("off", "Sync error"); S.ready = true; S.authError = err.code || err.message; render(); console.error(err);
       });
     });
@@ -916,26 +948,36 @@ const ALIASES = { "Winter Chanterelle": "trumpet chanterelle yellowfoot funnel c
   "Horn of Plenty": "black trumpet", "Oyster Mushroom": "pleurotus" };
 const spImgSrc = (latin) => `species/${latin.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}.png`;
 const sp = { opts: [], active: -1 };
+const spSearch = (o) => `${o.name} ${o.latin} ${ALIASES[o.key] || ""}`.toLowerCase();
 function speciesOptions(q) {
-  const used = [...new Set(S.spots.flatMap(s => s.obs.map(o => o.species)))].filter(n => n && !LATIN[n]);
-  const all = [...SPECIES.map(([n, l]) => ({ n, l })), ...used.map(n => ({ n, l: "" }))].sort((a, b) => a.n.localeCompare(b.n));
+  const every = speciesList(), list = every.filter(x => !x.hidden), have = new Set(list.map(x => x.name));
+  const used = [...new Set(S.spots.flatMap(s => s.obs.map(o => o.species)))].filter(n => n && !have.has(n))
+    .map(n => every.find(x => x.name === n) || { name: n, latin: "", photos: [] });
+  const all = [...list, ...used].sort((a, b) => a.name.localeCompare(b.name));
   const t = q.trim().toLowerCase();
   if (!t) return all;
-  const starts = (o) => o.n.toLowerCase().startsWith(t);
-  return all.filter(o => `${o.n} ${o.l} ${ALIASES[o.n] || ""}`.toLowerCase().includes(t)).sort((a, b) => starts(b) - starts(a));
+  const starts = (o) => o.name.toLowerCase().startsWith(t);
+  return all.filter(o => spSearch(o).includes(t)).sort((a, b) => starts(b) - starts(a));
+}
+/* The picture for a species: your first photo (as a small saved thumbnail), else the built-in cut-out. */
+function spPic(o) {
+  const ph = mushroomSvg("var(--muted)");
+  if (o.thumb) return `<img class="own" src="${esc(o.thumb)}" alt="">`;
+  if (o.photos?.length) return `<img class="own" src="${photoUrl(o.photos[0])}" data-pid="${esc(o.photos[0])}" alt="">`;
+  if (o.stock) return `<img src="${spImgSrc(o.stock)}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">${ph.replace("<svg ", "<svg hidden ")}`;
+  return ph;
 }
 function spOpen(q) {
   const list = $("#spList"); if (!list) return;
   sp.opts = speciesOptions(q); sp.active = -1;
-  const ph = mushroomSvg("var(--muted)");
   list.innerHTML = sp.opts.length ? sp.opts.map((o, i) => `<li role="option" id="spo${i}" data-i="${i}" aria-selected="false">
-      <span class="spimg">${o.l ? `<img src="${spImgSrc(o.l)}" alt="" loading="lazy" onerror="this.nextElementSibling.hidden=false;this.remove()">${ph.replace("<svg ", "<svg hidden ")}` : ph}</span>
-      <span class="spname"><b>${esc(o.n)}</b>${o.l ? `<i>${esc(o.l)}</i>` : ""}</span></li>`).join("")
+      <span class="spimg">${spPic(o)}</span>
+      <span class="spname"><b>${esc(o.name)}</b>${o.latin ? `<i>${esc(o.latin)}</i>` : ""}</span></li>`).join("")
     : `<li class="none">Not in the list. Save to log it under this name.</li>`;
   $("#spDrop").hidden = false; $("#spIn").setAttribute("aria-expanded", "true"); $("#spIn").removeAttribute("aria-activedescendant");
 }
 function spClose() { const d = $("#spDrop"); if (!d) return; d.hidden = true; $("#spIn").setAttribute("aria-expanded", "false"); sp.active = -1; }
-function spPick(i) { const o = sp.opts[i]; if (!o) return; $("#spIn").value = o.n; spClose(); }
+function spPick(i) { const o = sp.opts[i]; if (!o) return; $("#spIn").value = o.name; spClose(); }
 function spMove(d) {
   if ($("#spDrop").hidden) spOpen($("#spIn").value);
   const n = sp.opts.length; if (!n) return;
@@ -986,21 +1028,28 @@ function renderPins() {
 
 /* ---------- panel rendering ---------- */
 const view = $("#view");
-function setTab(t) { S.tab = t; if (S.mode !== "form") S.mode = t === "finds" && S.selected ? S.mode : "list"; $("#tabFinds").setAttribute("aria-selected", t === "finds"); $("#tabStats").setAttribute("aria-selected", t === "stats"); render(); }
+function setTab(t) { S.tab = t; if (S.mode !== "form") S.mode = t === "finds" && S.selected ? S.mode : "list"; render(); }
 $("#tabFinds").onclick = () => { if (S.mode === "form") return; S.mode = "list"; setTab("finds"); };
 $("#tabStats").onclick = () => { if (S.mode === "form") return; S.mode = "list"; setTab("stats"); };
+$("#tabDb").onclick = () => { if (S.mode === "form") return; S.mode = "list"; if (S.tab === "db") S.mdb.sel = null; setTab("db"); };
+// Shorten the database tab's label when the tab row runs out of room.
+const tabsEl = $(".tabs");
+const fitTabs = () => { tabsEl.classList.remove("compact"); if (tabsEl.scrollWidth > tabsEl.clientWidth + 1) tabsEl.classList.add("compact"); };
+new ResizeObserver(fitTabs).observe(tabsEl); document.fonts?.ready.then(fitTabs);
 $("#addBtn").onclick = () => openForm("new");
 
 function render() {
   acctBadge();
   $("#tabFinds").setAttribute("aria-selected", S.tab === "finds");
   $("#tabStats").setAttribute("aria-selected", S.tab === "stats");
+  $("#tabDb").setAttribute("aria-selected", S.tab === "db");
   $("#addBtn").disabled = S.mode === "form" || !S.col;
   $("#hint").hidden = S.mode !== "form" || !form?.locate;
   if (S.mode === "form") return;
   if (S.mode === "account") return renderAccount();
   if (S.mode === "detail" && S.selected) return renderDetail();
   if (S.tab === "stats") return renderStats();
+  if (S.tab === "db") return renderDb();
   renderList();
 }
 
@@ -1188,7 +1237,7 @@ function renderAccount() {
   $("#back").onclick = () => { S.mode = "list"; render(); };
   $("#signOutBtn").onclick = signOut;
   $("#exportBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), spots: S.spots }, null, 1)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), spots: S.spots, species: S.species }, null, 1)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `foray-log-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -1214,6 +1263,189 @@ function renderStats() {
       <div class="months">${[...d.months].sort((a, b) => a - b).map(m => MONTHS[m-1]).join(", ")} · ${plural(d.spots.size, "spot")}</div></div>`).join("")}</div>
   </div>`;
   bindFilters();
+}
+
+/* ---------- mushroom database ----------
+   The built-in SPECIES plus your own. A species doc either changes a built-in (key = its original name) or adds
+   a mushroom (no key): { kind: "species", key, name, latin, notes, photos, thumb, thumbOf, hidden }.
+   Observations store the species name, so renaming a mushroom renames it in your observations too. */
+function speciesList() {
+  const docs = S.species || [], byKey = new Map(docs.filter(d => d.key).map(d => [d.key, d]));
+  const own = (d) => ({ notes: d?.notes || "", photos: d?.photos || [], thumb: d?.thumb || "", thumbOf: d?.thumbOf || "", hidden: !!d?.hidden });
+  return [
+    ...SPECIES.map(([n, l]) => { const d = byKey.get(n); return { sid: "b:" + n, id: d?.id || null, key: n, stock: l, name: d?.name || n, latin: d?.latin ?? l, ...own(d) }; }),
+    ...docs.filter(d => !d.key && d.name).map(d => ({ sid: "c:" + d.id, id: d.id, key: null, stock: "", name: d.name, latin: d.latin || "", ...own(d) })),
+  ];
+}
+const isFind = (o) => LEVEL[o.abundance] !== 0;
+const monthList = (obs) => [...new Set(obs.map(o => +o.date.slice(5, 7)))].sort((a, b) => a - b).map(m => MONTHS[m - 1]).join(", ");
+function speciesRecords(name) {
+  const obs = [], spots = [];
+  for (const s of S.spots) {
+    const mine = s.obs.filter(o => o.species === name); if (!mine.length) continue;
+    const latest = (list) => list.reduce((a, o) => !a || o.date > a.date ? o : a, null);
+    obs.push(...mine); spots.push({ s, last: latest(mine), found: latest(mine.filter(isFind)) });
+  }
+  return { obs, finds: obs.filter(isFind), spots: spots.sort((a, b) => b.last.date.localeCompare(a.last.date)) };
+}
+function renderDb() {
+  if (S.mdb.sel) return renderDbDetail();
+  const all = speciesList(), shown = all.filter(x => !x.hidden).sort((a, b) => a.name.localeCompare(b.name)), hidden = all.length - shown.length;
+  const finds = {}; for (const s of S.spots) for (const o of s.obs) if (o.species && isFind(o)) (finds[o.species] ||= []).push(o);
+  view.innerHTML = `<div class="db" style="display:flex;flex-direction:column;gap:12px">
+    <div><h2 class="dbtitle" style="margin:0;font-family:var(--f-display);font-size:1.3rem">Mushroom database</h2>
+      <div class="summary">${plural(shown.length, "mushroom")}. Add your own, or open one to edit it and add photos.</div></div>
+    <div class="dbtop"><input type="search" id="dbQ" placeholder="Search by name or Latin name" aria-label="Search mushrooms" value="${esc(S.mdb.q)}">
+      <button class="btn primary small" id="dbAdd" ${S.spCol ? "" : "disabled"}>+ Add mushroom</button></div>
+    <ul class="dblist" id="dbList">${shown.map(x => { const f = finds[x.name]; return `<li data-q="${esc(spSearch(x))}"><button class="dbitem" data-sid="${esc(x.sid)}">
+      <span class="spimg">${spPic(x)}</span>
+      <span class="spname"><b>${esc(x.name)}</b>${x.latin ? `<i>${esc(x.latin)}</i>` : ""}<small>${f ? `${plural(f.length, "find")} · ${monthList(f)}` : "Not logged yet"}${x.key ? "" : " · added by you"}${x.photos.length ? ` · ${plural(x.photos.length, "photo")}` : ""}</small></span></button></li>`; }).join("")}
+      <li class="none" id="dbNone" hidden>No mushroom matches that. Use <b>+ Add mushroom</b> to add it.</li></ul>
+    ${hidden ? `<p class="summary">${plural(hidden, "built-in mushroom")} removed from the list. <button class="linkbtn" id="dbRestore">Restore</button></p>` : ""}
+  </div>`;
+  const filter = () => {
+    const t = S.mdb.q.trim().toLowerCase(); let n = 0;
+    view.querySelectorAll("#dbList li[data-q]").forEach(li => { li.hidden = !!t && !li.dataset.q.includes(t); n += !li.hidden; });
+    $("#dbNone").hidden = n > 0;
+  };
+  filter();
+  $("#dbQ").oninput = (e) => { S.mdb.q = e.target.value; filter(); };
+  $("#dbAdd").onclick = () => openSpeciesForm(null);
+  view.querySelectorAll(".dbitem").forEach(b => b.onclick = () => { S.mdb.sel = b.dataset.sid; renderDb(); $("#panel").scrollTop = 0; });
+  const rs = $("#dbRestore");
+  if (rs) rs.onclick = async () => { rs.disabled = true; for (const d of S.species.filter(d => d.key && d.hidden)) { try { await S.spCol.doc(d.id).update({ hidden: false, updated: Date.now() }); } catch (e) { console.warn(e); } } };
+}
+function renderDbDetail() {
+  const x = speciesList().find(o => o.sid === S.mdb.sel);
+  if (!x) { S.mdb.sel = null; return renderDb(); }
+  const r = speciesRecords(x.name);
+  view.innerHTML = `<div class="detail" style="display:flex;flex-direction:column;gap:14px">
+    <div class="row"><button class="btn small" id="dbBack">← All mushrooms</button></div>
+    <div class="dbhead"><span class="dbpic">${spPic(x)}</span><div><h2>${esc(x.name)}</h2>${x.latin ? `<i>${esc(x.latin)}</i>` : ""}${x.hidden ? `<div class="summary">Removed from the list</div>` : ""}</div></div>
+    <div class="row"><button class="btn primary" id="dbLog" ${S.col ? "" : "disabled"}>+ Log a find</button><button class="btn" id="dbEdit" ${S.spCol ? "" : "disabled"}>Edit</button></div>
+    ${x.notes ? `<div class="notes">${esc(x.notes)}</div>` : ""}
+    ${x.photos.length ? `<h3 class="sec">Your photos</h3><div class="photos">${x.photos.map(p => `<figure><img src="${photoUrl(p)}" data-pid="${esc(p)}" alt="Photo of ${esc(x.name)}"></figure>`).join("")}</div>`
+      : x.stock ? `<p class="summary">Picture from Wikimedia Commons (<a href="species/credits.html" target="_blank" rel="noopener">credits</a>). Edit to add your own photos.</p>` : ""}
+    <h3 class="sec">Your records</h3>
+    ${r.obs.length ? `<p class="summary">${plural(r.finds.length, "find")} at ${plural(r.spots.length, "spot")}${r.finds.length ? `, in ${monthList(r.finds)}` : ""}.</p>
+      <div>${r.spots.map(({ s, last, found }) => `<button class="item" data-spot="${esc(s.id)}"><span class="swatch" style="background:${speciesColour(x.name)}"></span>
+        <span><span class="sp">${esc(spotName(s))}</span><div class="meta">${found ? `Last found ${esc(fmtDate(found.date))}${found.abundance ? ` · ${esc(found.abundance)}` : ""}` : ""}${last !== found ? `${found ? " · " : ""}none on ${esc(fmtDate(last.date))}` : ""}</div></span><span></span></button>`).join("")}</div>`
+      : `<p class="summary">Not logged yet.</p>`}
+  </div>`;
+  $("#dbBack").onclick = () => { S.mdb.sel = null; renderDb(); };
+  $("#dbEdit").onclick = () => openSpeciesForm(x);
+  $("#dbLog").onclick = () => { openForm("new"); $("#spIn").value = x.name; };
+  view.querySelectorAll("[data-spot]").forEach(b => b.onclick = () => { S.tab = "finds"; selectSpot(b.dataset.spot, true); });
+  view.querySelectorAll(".photos img").forEach(img => img.onclick = () => lightbox(img.src));
+}
+/* add (x = null) or edit a mushroom; photos keep their order, the first is the one shown in lists */
+let spForm = null;
+function openSpeciesForm(x) {
+  S.mode = "form"; S.tab = "db";
+  spForm = { x, items: (x?.photos || []).map(id => ({ id })), removed: [] };
+  const n = x ? speciesRecords(x.name).obs.length : 0;
+  view.innerHTML = `<form class="form" id="dbForm" novalidate>
+    <h2>${x ? "Edit mushroom" : "Add a mushroom"}</h2>
+    <label class="field"><span>Name</span><input type="text" id="dbName" required autocomplete="off" placeholder="e.g. Golden Chanterelle" value="${esc(x?.name || "")}"></label>
+    <div class="summary" id="dbRename" hidden></div>
+    <label class="field"><span>Latin name</span><input type="text" id="dbLatin" autocomplete="off" placeholder="e.g. Cantharellus cibarius" value="${esc(x?.latin || "")}"></label>
+    <label class="field"><span>Notes</span><textarea id="dbNotes" placeholder="How to tell it apart, habitat, lookalikes, when it fruits…">${esc(x?.notes || "")}</textarea></label>
+    <div class="field"><span>Photos</span>
+      <div class="photos" id="dbPhotos"></div>
+      <div class="row"><label class="btn small" for="dbPhotoIn">Add photos</label><input type="file" id="dbPhotoIn" accept="image/*" multiple hidden>${S.assets ? "" : `<span class="summary">${NO_UPLOAD}</span>`}</div>
+      <div class="summary">The main photo is the one shown in lists${x?.stock ? "; with no photos, the Wikimedia picture is used" : ""}.</div>
+    </div>
+    <div class="msg" id="dbErr" style="color:var(--danger)"></div>
+    <div class="row"><button class="btn primary" type="submit" id="dbSave">Save</button><button class="btn" type="button" id="dbCancel">Cancel</button></div>
+    ${x && !x.hidden ? `<div class="row" id="dbDelRow"><button class="btn danger" type="button" id="dbDel">${x.key ? "Remove from list" : "Delete mushroom"}</button></div>` : ""}
+  </form>`;
+  renderDbPhotos();
+  $("#dbName").oninput = () => {
+    const v = $("#dbName").value.trim(), note = $("#dbRename");
+    note.hidden = !(x && n && v && v !== x.name);
+    note.textContent = `Renaming also changes it in your ${plural(n, "observation")}.`;
+  };
+  $("#dbPhotoIn").onchange = (e) => {
+    for (const file of e.target.files) if (file.type.startsWith("image/") || /\.(heic|heif)$/i.test(file.name)) spForm.items.push({ file, url: URL.createObjectURL(file) });
+    e.target.value = ""; renderDbPhotos();
+  };
+  $("#dbCancel").onclick = closeSpeciesForm;
+  $("#dbForm").onsubmit = saveSpecies;
+  const del = $("#dbDel");
+  if (del) del.onclick = () => {
+    const row = $("#dbDelRow");
+    row.innerHTML = `<span>${x.key ? `Remove ${esc(x.name)} from the list? You can restore it later.` : `Delete ${esc(x.name)}${x.photos.length ? " and its photos" : ""}?`}${n ? ` Your ${plural(n, "observation")} keep the name.` : ""}</span>
+      <button class="btn danger solid" type="button" id="dbDelYes">${x.key ? "Remove" : "Delete"}</button><button class="btn" type="button" id="dbDelNo">Keep</button>`;
+    $("#dbDelNo").onclick = () => openSpeciesForm(x);
+    $("#dbDelYes").onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        if (!x.key) { await S.spCol.doc(x.id).delete(); for (const p of x.photos) { try { await S.assets?.delete(p); } catch {} } }
+        else if (x.id) await S.spCol.doc(x.id).update({ hidden: true, updated: Date.now() });
+        else await S.spCol.add({ kind: "species", key: x.key, name: x.name, latin: x.latin, notes: "", photos: [], thumb: "", thumbOf: "", hidden: true, created: Date.now(), updated: Date.now() });
+        S.mdb.sel = null; closeSpeciesForm();
+      } catch (ex) { row.innerHTML = `<span class="summary" style="color:var(--danger)">Couldn't ${x.key ? "remove" : "delete"}: ${esc(ex.message || ex.code)}. Try again.</span>`; }
+    };
+  };
+  renderPins(); render();
+}
+function renderDbPhotos() {
+  const g = $("#dbPhotos"); if (!g) return;
+  g.innerHTML = spForm.items.map((it, i) => `<figure>${it.id ? `<img src="${photoUrl(it.id)}" data-pid="${esc(it.id)}" alt="">` : `<img src="${it.url}" alt=""><span class="pending">${it.status || "Uploads on save"}</span>`}
+    ${i === 0 ? `<span class="mainbadge">Main</span>` : `<button type="button" class="mk" data-mk="${i}">Make main</button>`}<button type="button" class="rm" data-rm="${i}" aria-label="Remove photo">×</button></figure>`).join("");
+  g.hidden = !spForm.items.length;
+  g.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const [it] = spForm.items.splice(+b.dataset.rm, 1); if (it.id) spForm.removed.push(it.id); else URL.revokeObjectURL(it.url); renderDbPhotos(); });
+  g.querySelectorAll("[data-mk]").forEach(b => b.onclick = () => { const [it] = spForm.items.splice(+b.dataset.mk, 1); spForm.items.unshift(it); renderDbPhotos(); });
+}
+/* A small square thumbnail saved with the mushroom, so lists don't download full photos. */
+async function makeThumb(src) {
+  try {
+    if (typeof src === "string" && src.startsWith("data:image/gif")) return "";
+    const bmp = await createImageBitmap(src instanceof Blob ? src : await (await fetch(src)).blob());
+    const s = Math.min(bmp.width, bmp.height), c = document.createElement("canvas"); c.width = c.height = 240;
+    c.getContext("2d").drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 240, 240);
+    return c.toDataURL("image/jpeg", 0.8);
+  } catch { return ""; }
+}
+async function saveSpecies(e) {
+  e.preventDefault();
+  const f = spForm, x = f.x, err = $("#dbErr"); err.textContent = "";
+  const name = $("#dbName").value.trim().replace(/\s+/g, " "), latin = $("#dbLatin").value.trim(), notes = $("#dbNotes").value.trim();
+  if (!name) { err.textContent = "Give it a name."; $("#dbName").focus(); return; }
+  const dup = speciesList().find(o => o.sid !== x?.sid && o.name.toLowerCase() === name.toLowerCase());
+  if (dup) { err.textContent = `There's already a mushroom called ${dup.name}${dup.hidden ? " (removed from the list; restore it from the bottom of the list)" : ""}.`; return; }
+  const btn = $("#dbSave"); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const photos = [];
+    for (const it of f.items) {
+      if (!it.id) {
+        if (!S.assets) continue;
+        it.status = "Uploading…"; renderDbPhotos();
+        it.id = (await S.assets.upload(await shrinkImage(it.file))).id;
+      }
+      photos.push(it.id);
+    }
+    const main = photos[0] || "";
+    let thumb = x?.thumb || "", thumbOf = x?.thumbOf || "";
+    if (main !== thumbOf || (main && !thumb)) { thumb = main ? await makeThumb(f.items[0].file || photoUrl(main)) : ""; thumbOf = main; }
+    const now = Date.now(), data = { kind: "species", key: x?.key || null, name, latin, notes, photos, thumb, thumbOf, hidden: false, updated: now };
+    let id = x?.id;
+    if (id) await S.spCol.doc(id).update(data);
+    else id = (await S.spCol.add({ ...data, created: now })).id;
+    if (x && x.name !== name) for (const s of S.spots) {
+      if (s.obs.some(o => o.species === x.name)) await S.col.doc(s.id).update({ notes: s.notes, obs: s.obs.map(o => o.species === x.name ? { ...o, species: name } : o), updated: now });
+    }
+    for (const r of f.removed) { try { await S.assets?.delete(r); } catch {} }
+    S.mdb.sel = x?.key ? "b:" + x.key : "c:" + id;
+    closeSpeciesForm();
+  } catch (ex) {
+    btn.disabled = false; btn.textContent = "Save";
+    err.textContent = `Couldn't save: ${ex.message || ex.code || ex}. Check your signal and try again.`;
+  }
+}
+function closeSpeciesForm() {
+  spForm?.items.forEach(it => it.url && URL.revokeObjectURL(it.url));
+  spForm = null; S.mode = "list"; render(); $("#panel").scrollTop = 0;
 }
 
 /* ---------- forms ----------
@@ -1252,7 +1484,7 @@ function openForm(mode = "new", spot = null, ob = null) {
     <label class="field"><span>Notes on this visit</span><textarea id="notesIn" placeholder="Condition, size, what you picked…">${esc(ob?.notes || "")}</textarea></label>
     <div class="field"><span>Photos</span>
       <div class="photos" id="photoGrid"></div>
-      <div class="row"><label class="btn small" for="photoIn">Add photos</label><input type="file" id="photoIn" accept="image/*" multiple hidden>${S.assets ? "" : `<span class="summary">Sign in to add photos.</span>`}</div>
+      <div class="row"><label class="btn small" for="photoIn">Add photos</label><input type="file" id="photoIn" accept="image/*" multiple hidden>${S.assets ? "" : `<span class="summary">${NO_UPLOAD}</span>`}</div>
     </div>` : ""}
     <label class="field" id="spotNotesField" ${mode === "new" || mode === "spot" ? "" : "hidden"}><span>Spot description</span><textarea id="spotNotesIn" placeholder="How to find it, host trees, anything that stays the same between visits">${esc(mode === "spot" ? spot?.notes || "" : "")}</textarea></label>
     <div class="msg" id="formErr" style="color:var(--danger)"></div>

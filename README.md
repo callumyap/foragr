@@ -29,6 +29,9 @@ Edit `../leeds-foray-log.html` (or the build scripts), run `python3 ../build/mak
 
 To refresh the footpaths from OpenStreetMap: `../build/fetch_paths.sh <download dir>` (about 36 Overpass queries), then `python3 ../build/paths.py <download dir> ..` and rebuild.
 
+## Mushroom database
+The **Mushroom database** tab lists the built-in mushrooms plus any you add. Your additions, edits (name, Latin name, notes, photos) and removals are stored per account in Firestore at `users/{uid}/species`; the built-in list itself lives in the app. Renaming a mushroom also renames it in your observations.
+
 ## Spots
 Finds logged before spots existed were copied once into spots (one spot per find, same id) the first time you signed in after the change; the original `finds` collection in Firestore is left untouched as a backup.
 
