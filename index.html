@@ -96,6 +96,26 @@ header.top {
   background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 999px;
   font-size: 0.85rem; font-weight: 500; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center;
 }
+.mapsearch { position: absolute; z-index: 1001; top: 10px; bottom: 10px; left: 56px; right: 60px; max-width: 380px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.mapsearch > * { pointer-events: auto; }
+.msbox { position: relative; display: flex; align-items: center; }
+.msbox input[type="search"] { height: 38px; padding: 0 36px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); font-size: 16px; }
+.msbox input::-webkit-search-cancel-button { display: none; }
+.msicon { position: absolute; left: 11px; color: var(--muted); pointer-events: none; }
+.msclear { position: absolute; right: 4px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 6px; }
+.msclear:hover { color: var(--ink); background: var(--bg); }
+.msres { list-style: none; margin: 0; padding: 4px; flex: 0 1 auto; min-height: 0; max-height: 420px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.msres li[role="option"] { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 7px; cursor: pointer; }
+.msres li[role="option"]:hover, .msres li[aria-selected="true"] { background: var(--bg); }
+.msres .mi { flex: none; width: 22px; height: 22px; display: grid; place-items: center; color: var(--muted); }
+.msres .mi .mush { width: 20px; height: 20px; }
+.msres .mt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.msres .mt b { font-weight: 600; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msres .mt small { color: var(--muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msres li.msnote { color: var(--muted); font-size: 0.8rem; padding: 8px; }
+.mspin { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--chanterelle); border: 3px solid var(--surface); box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.35); }
+.leaflet-tooltip.mstip { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-weight: 600; box-shadow: var(--shadow); }
+.leaflet-tooltip-top.mstip::before { border-top-color: var(--surface); }
 .maploading { position: absolute; z-index: 400; right: 12px; bottom: 28px; background: var(--surface); border: 1px solid var(--line); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; color: var(--muted); }
 
 .tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); z-index: 2; }
@@ -184,6 +204,16 @@ textarea { min-height: 72px; resize: vertical; }
 .item .dots { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
 .item .dots .swatch { margin-top: 0; }
 .item .ab { font-family: var(--f-body); font-size: 0.72rem; }
+.obsitem { grid-template-columns: 52px 1fr auto; align-items: center; padding: 6px 6px; }
+.obsitem .spimg { width: 52px; height: 52px; }
+.obsitem .spimg .mush { width: 32px; height: 32px; }
+.obsitem.none .spimg { opacity: 0.45; filter: grayscale(0.6); }
+.obsitem .oi { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.3; }
+.obsitem .ab { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--ink); }
+.obsitem.none .ab { color: var(--muted); }
+.abm { display: inline-flex; gap: 2px; }
+.abm i { width: 9px; height: 5px; border-radius: 2px; background: var(--line); }
+.abm i.on { background: var(--moss); }
 .obslist { display: flex; flex-direction: column; }
 .obs { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); border-radius: 6px; transition: background 0.6s; }
 .obs.flash { background: var(--bg); transition: none; }
@@ -230,7 +260,7 @@ dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .locbox .msg.err { color: var(--danger); }
 .form { display: flex; flex-direction: column; gap: 12px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 420px) { .two, .filters { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .two { grid-template-columns: 1fr; } .filters { gap: 6px; } .filters select, .filters .mselbtn { padding-left: 8px; font-size: 0.9rem; } }
 
 .bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 110px; }
 .bars .b { background: var(--moss); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
@@ -327,6 +357,14 @@ a.btn { color: inherit; text-decoration: none; }
   <div class="main">
     <div class="mapwrap">
       <div id="map" aria-label="Map of woodland around Leeds"></div>
+      <div class="mapsearch" id="mapSearch" role="search">
+        <div class="msbox">
+          <svg class="msicon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+          <input type="search" id="msIn" role="combobox" aria-expanded="false" aria-controls="msList" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search places, postcodes, grid refs" aria-label="Search for a location">
+          <button type="button" class="msclear" id="msClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <ul class="msres" id="msList" role="listbox" aria-label="Search results" hidden></ul>
+      </div>
       <div class="hint" id="hint" hidden></div>
       <div class="maploading" id="mapLoading">Loading woodland map…</div>
     </div>
@@ -811,6 +849,124 @@ document.querySelectorAll('input[name="basemap"]').forEach(r => r.onchange = () 
 Object.keys(OVERLAYS).forEach(k => $(`#ov-${k}`).onchange = (e) => { S.show[k] = e.target.checked; applyLayers(); syncLayerBox(); });
 map.on("moveend", () => { Object.values(rasters).forEach(r => r.update()); updateContours(); updateTrails(); });
 map.on("zoomend", () => { if (!$("#layerBox").hidden) syncLayerBox(); });
+
+/* ---------- location search: your spots, woods and places on this map, grid refs and coordinates,
+   then (online) UK postcodes from postcodes.io and anywhere in Britain from Photon (OpenStreetMap). ---------- */
+const MS_ICON = {
+  place: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>`,
+  wood: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 6 11h3l-4 6h14l-4-6h3l-6-8Z"/><path d="M12 17v4"/></svg>`,
+  coord: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+  post: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg>`,
+};
+const ms = { opts: [], active: -1, online: null, pending: false, failed: false, timer: 0, ctl: null, cache: new Map() };
+const searchLayer = L.layerGroup().addTo(map);
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const near = (ll) => distKm(LEEDS, ll) < 80 ? fromLeeds(ll) : "";
+function msLocal(q) {
+  const t = q.trim().toLowerCase(), out = []; if (!t) return out;
+  const ll = parseCoords(q);
+  if (ll) {
+    const grid = OSGB.parseGridRef(q);
+    const g = q.toUpperCase().replace(/\s+/g, ""), h = (g.length - 2) / 2;
+    out.push({ kind: "coord", name: grid ? `${g.slice(0, 2)} ${g.slice(2, 2 + h)} ${g.slice(2 + h)}` : `${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}`, sub: [grid ? "Grid reference" : OSGB.gridRef(ll[0], ll[1], 10) || "Coordinates", near(ll)].filter(Boolean).join(" · "), ll, zoom: 16 });
+    return out;
+  }
+  // a match at the start of a name, or of a word in it, ranks first
+  const rank = (name) => { const n = name.toLowerCase(); return n.startsWith(t) ? 0 : n.includes(" " + t) ? 1 : n.includes(t) ? 2 : -1; };
+  const spots = S.spots.map(s => ({ s, r: rank(spotName(s)) })).filter(x => x.r >= 0).sort((a, b) => a.r - b.r).slice(0, 4);
+  for (const { s } of spots) out.push({ kind: "spot", id: s.id, name: spotName(s), sub: ["Your spot", spotSpecies(s).slice(0, 3).join(", ")].filter(Boolean).join(" · "), ll: [s.lat, s.lng] });
+  const TR = { city: 0, town: 1, village: 2 };
+  const places = (BASE?.places || []).map(([name, type, a, o, pop]) => ({ name, type, ll: [a, o], pop: pop || 0, r: rank(name) })).filter(x => x.r >= 0)
+    .sort((a, b) => a.r - b.r || TR[a.type] - TR[b.type] || b.pop - a.pop).slice(0, 6);
+  for (const p of places) out.push({ kind: "place", name: p.name, sub: [cap(p.type), near(p.ll)].filter(Boolean).join(" · "), ll: p.ll, zoom: { city: 12, town: 13, village: 14 }[p.type] });
+  const seen = new Set(), woods = [];
+  for (const w of [...S.woods].sort((a, b) => b.n - a.n)) { const r = rank(w.name); if (r < 0 || seen.has(w.name)) continue; seen.add(w.name); woods.push({ w, r }); }
+  for (const { w } of woods.sort((a, b) => a.r - b.r).slice(0, 4)) out.push({ kind: "wood", name: w.name, sub: ["Wood", near(w.c)].filter(Boolean).join(" · "), ll: w.c, bounds: w.bounds, zoom: 16 });
+  return out;
+}
+const PHOTON_KIND = { city: "City", town: "Town", village: "Village", hamlet: "Hamlet", suburb: "Suburb", neighbourhood: "Area", locality: "Place", wood: "Wood", forest: "Forest", nature_reserve: "Nature reserve", park: "Park", peak: "Hill", water: "Water", lake: "Lake", reservoir: "Reservoir", parking: "Car park", station: "Station" };
+async function msOnline(q) {
+  const t = q.trim(), key = t.toLowerCase();
+  if (ms.cache.has(key)) return ms.cache.get(key);
+  ms.ctl?.abort(); ms.ctl = new AbortController();
+  const get = (url) => fetch(url, { signal: ms.ctl.signal }).then(r => r.ok ? r.json() : null).catch(e => { if (e.name === "AbortError") throw e; return { failed: true }; });
+  const pc = t.toUpperCase().replace(/\s+/g, ""), out = [];
+  const full = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(pc), area = /^[A-Z]{1,2}\d[A-Z\d]?$/.test(pc);
+  const c = map.getCenter();
+  const [post, ph] = await Promise.all([
+    full ? get(`https://api.postcodes.io/postcodes/${pc}`) : area ? get(`https://api.postcodes.io/outcodes/${pc}`) : null,
+    get(`https://photon.komoot.io/api/?q=${encodeURIComponent(t)}&limit=8&lang=en&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}&bbox=-8.7,49.8,1.9,60.9`),
+  ]);
+  const r = post?.result;
+  if (r?.latitude != null) out.push({ kind: "post", name: r.postcode || r.outcode, sub: [full ? "Postcode" : "Postcode area", [].concat(r.admin_district || [])[0]].filter(Boolean).join(" · "), ll: [r.latitude, r.longitude], zoom: full ? 16 : 13 });
+  for (const f of ph?.features || []) {
+    const p = f.properties || {}, [lng, lat] = f.geometry?.coordinates || [];
+    if (p.countrycode !== "GB" || lat == null || !(p.name || p.street)) continue;
+    const kind = PHOTON_KIND[p.osm_value] || (p.osm_key === "highway" ? "Road" : cap(String(p.osm_value || p.type || "place").replace(/_/g, " ")));
+    const where = [p.city !== p.name && p.city, p.county !== p.name && p.county].filter(Boolean)[0] || p.state;
+    const e = p.extent;
+    out.push({ kind: "place", name: p.name || [p.housenumber, p.street].filter(Boolean).join(" "), sub: [kind, where].filter(Boolean).join(" · "), ll: [lat, lng],
+      bounds: e ? L.latLngBounds([e[3], e[0]], [e[1], e[2]]) : null, zoom: { city: 12, town: 13, village: 14, hamlet: 15, suburb: 14 }[p.osm_value] || 16 });
+  }
+  const res = { items: out, failed: !!(ph?.failed && (!post || post.failed)) };
+  if (!res.failed) ms.cache.set(key, res);
+  return res;
+}
+function msRender() {
+  const list = $("#msList"), q = $("#msIn").value.trim();
+  const local = msLocal(q), close = (a, b) => a.name.toLowerCase() === b.name.toLowerCase() && distKm(a.ll, b.ll) < 3;
+  const extra = (ms.online || []).filter(o => !local.some(l => close(l, o)));
+  ms.opts = [...local, ...extra]; ms.active = -1;
+  const note = ms.pending ? "Searching…" : ms.failed ? "Online search isn't reachable, so only places on this map are shown." : !ms.opts.length && q ? "No places found. Try a town, postcode or grid ref." : "";
+  list.innerHTML = ms.opts.map((o, i) => `<li role="option" id="mso${i}" data-i="${i}" aria-selected="false"><span class="mi">${o.kind === "spot" ? mushroomSvg(spotColour(S.spots.find(s => s.id === o.id) || { obs: [] })) : MS_ICON[o.kind]}</span><span class="mt"><b>${esc(o.name)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span></li>`).join("")
+    + (note ? `<li class="msnote" role="presentation">${note}</li>` : "");
+  const open = !!q && document.activeElement === $("#msIn");
+  list.hidden = !open; $("#msIn").setAttribute("aria-expanded", open); $("#msIn").removeAttribute("aria-activedescendant");
+}
+function msInput() {
+  const q = $("#msIn").value.trim();
+  $("#msClear").hidden = !$("#msIn").value;
+  clearTimeout(ms.timer); ms.ctl?.abort(); ms.online = null; ms.failed = false; ms.goFirst = false;
+  ms.pending = q.length >= 3 && !parseCoords(q);
+  msRender();
+  if (!ms.pending) return;
+  ms.timer = setTimeout(async () => {
+    try { const r = await msOnline(q); if ($("#msIn").value.trim() !== q) return; ms.online = r.items; ms.failed = r.failed; }
+    catch (e) { if (e.name === "AbortError") return; ms.failed = true; }
+    ms.pending = false; msRender();
+    if (ms.goFirst) { ms.goFirst = false; msGo(ms.opts[0]); }  // Enter was pressed before the results came back
+  }, 350);
+}
+function msClose() { $("#msList").hidden = true; $("#msIn").setAttribute("aria-expanded", "false"); ms.active = -1; }
+function msGo(o) {
+  if (!o) return;
+  searchLayer.clearLayers(); msClose();
+  $("#msIn").value = o.name; $("#msClear").hidden = false; $("#msIn").blur();
+  if (o.kind === "spot") { if (S.mode === "form") map.flyTo(o.ll, Math.max(map.getZoom(), 15), { duration: 0.6 }); else selectSpot(o.id, true); return; }
+  if (o.bounds && o.bounds.isValid()) map.flyToBounds(o.bounds, { maxZoom: o.zoom || 16, duration: 0.6, padding: [20, 20] });
+  else map.flyTo(o.ll, o.zoom || 14, { duration: 0.6 });
+  L.marker(o.ll, { interactive: false, keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: "", html: `<span class="mspin"></span>`, iconSize: [18, 18], iconAnchor: [9, 9] }) })
+    .bindTooltip(esc(o.name), { permanent: true, direction: "top", offset: [0, -10], className: "mstip" }).addTo(searchLayer);
+}
+function msMove(d) {
+  const n = ms.opts.length; if (!n) return;
+  if ($("#msList").hidden) msRender();
+  ms.active = (ms.active + d + n) % n;
+  $("#msList").querySelectorAll("li[data-i]").forEach((li, i) => li.setAttribute("aria-selected", i === ms.active));
+  const li = $(`#mso${ms.active}`); li.scrollIntoView({ block: "nearest" }); $("#msIn").setAttribute("aria-activedescendant", li.id);
+}
+$("#msIn").oninput = msInput;
+$("#msIn").onfocus = () => { $("#layerBox").hidden = true; $("#layersBtn").setAttribute("aria-expanded", "false"); if ($("#msIn").value.trim()) msRender(); };
+$("#msIn").onblur = () => setTimeout(() => { if (document.activeElement !== $("#msIn")) msClose(); }, 150);
+$("#msIn").onkeydown = (e) => {
+  if (e.key === "ArrowDown") { e.preventDefault(); msMove(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); msMove(-1); }
+  else if (e.key === "Enter") { e.preventDefault(); if (!ms.opts.length && ms.pending) ms.goFirst = true; else msGo(ms.opts[ms.active >= 0 ? ms.active : 0]); }
+  else if (e.key === "Escape") { e.preventDefault(); if (!$("#msList").hidden) msClose(); else $("#msClear").click(); }
+};
+$("#msList").onmousedown = (e) => e.preventDefault();
+$("#msList").onclick = (e) => { const li = e.target.closest("li[data-i]"); if (li) msGo(ms.opts[+li.dataset.i]); };
+$("#msClear").onclick = () => { $("#msIn").value = ""; searchLayer.clearLayers(); msInput(); $("#msIn").focus(); };
 applyLayers();
 fetch("layers/layers.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { LAYERS = m; Object.values(rasters).forEach(r => r.update()); updateContours(); updateTrails(); } }).catch(() => {});
 
@@ -1268,18 +1424,25 @@ function renderList() {
     $("#emptyAdd").onclick = () => openForm("new");
     return;
   }
-  const list = filtered();
-  const nObs = list.reduce((n, s) => n + s.obs.filter(obsMatches).length, 0);
+  // every observation, newest first: mushroom, then where, then how many
+  const list = filtered(), total = S.spots.reduce((n, s) => n + s.obs.length, 0);
+  const rows = list.flatMap(s => s.obs.filter(obsMatches).map(o => ({ s, o }))).sort((a, b) => b.o.date.localeCompare(a.o.date) || (b.o.created || 0) - (a.o.created || 0));
+  const pics = new Map(speciesList().map(x => [x.name, x]));
   view.innerHTML = `${filterBar()}
-    <div class="summary">${plural(list.length, "spot")} · ${plural(nObs, "observation")}${list.length !== S.spots.length ? ` (of ${S.spots.length} spots)` : ""}</div>
-    <div class="list">${list.map(s => { const sp = spotSpecies(s), last = lastObs(s); return `
-      <button class="item" data-id="${esc(s.id)}" ${S.selected === s.id ? 'aria-current="true"' : ""}>
-        <span class="dots">${(sp.length ? sp.slice(0, 3) : [""]).map(n => `<span class="swatch" style="background:${n ? speciesColour(n) : "var(--line)"}"></span>`).join("")}</span>
-        <span><span class="sp">${esc(spotName(s))}</span><br><span class="meta">${esc(sp.join(", ") || "Nothing found yet")} · ${plural(s.obs.length, "observation")}</span></span>
-        <span class="date">${esc(fmtDate(last?.date))}${last?.abundance ? `<br><span class="ab">${esc(last.abundance)}</span>` : ""}</span>
-      </button>`; }).join("") || `<p class="summary">No spots match these filters.</p>`}</div>`;
+    <div class="summary">${plural(rows.length, "observation")} at ${plural(list.length, "spot")}${rows.length !== total ? ` (of ${total} observations)` : ""}</div>
+    <div class="list">${rows.map(({ s, o }) => { const lv = LEVEL[o.abundance], x = o.species && pics.get(o.species); return `
+      <button class="item obsitem${lv === 0 ? " none" : ""}" data-id="${esc(s.id)}" data-oid="${esc(o.id)}" ${S.selected === s.id ? 'aria-current="true"' : ""}>
+        <span class="spimg">${x ? spPic(x) : mushroomSvg(o.species ? speciesColour(o.species) : "var(--muted)")}</span>
+        <span class="oi"><span class="sp">${esc(o.species || "Nothing found")}</span><span class="meta">${esc(spotName(s))}</span>
+          <span class="ab">${lv != null ? `<span class="abm" aria-hidden="true">${[1, 2, 3].map(k => `<i${k <= lv ? ' class="on"' : ""}></i>`).join("")}</span>` : ""}${esc(o.abundance || "Abundance not recorded")}</span></span>
+        <span class="date">${esc(fmtDate(o.date))}</span>
+      </button>`; }).join("") || `<p class="summary">No observations match these filters.</p>`}</div>`;
   bindFilters();
-  view.querySelectorAll(".item").forEach(el => el.onclick = () => selectSpot(el.dataset.id, true));
+  view.querySelectorAll(".item").forEach(el => el.onclick = () => {
+    selectSpot(el.dataset.id, true);
+    const row = $(`#obs-${CSS.escape(el.dataset.oid)}`); if (!row) return;
+    row.scrollIntoView({ block: "center" }); row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
+  });
 }
 function selectSpot(id, fly) {
   const s = S.spots.find(x => x.id === id); if (!s) return;

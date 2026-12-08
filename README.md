@@ -41,5 +41,8 @@ Before the log was shared, each account kept its own data under `users/{uid}`. T
 ## Mushroom database
 The **Mushroom database** tab lists the built-in mushrooms plus any added. Additions, edits (name, Latin name, notes, photos) and removals are stored in the shared `species` collection; the built-in list itself lives in the app. Renaming a mushroom also renames it in every observation.
 
+## Location search
+The search bar on the map finds your spots, named woods and the towns and villages in the map data, plus OS grid references and lat, long, all without a connection. Online it also asks postcodes.io (UK postcodes, no key) and Photon (photon.komoot.io, an OpenStreetMap search) for anywhere else in Britain. Both are free public services, so the app waits until you pause typing and caches results.
+
 ## Offline use
 Spots you open while online are cached on the device. You can log finds with no signal; they upload when you're back in range (the status chip shows "Saved offline"). Satellite tiles need signal; the woodland, footpath, terrain and contour maps are part of the site.
