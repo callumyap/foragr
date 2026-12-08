@@ -599,7 +599,8 @@ async function loadTrails(id) {
   try {
     const r = await fetch(`layers/paths/${id}.json`); if (!r.ok) throw new Error(r.status);
     const data = await r.json(), g = L.layerGroup();
-    for (const k of ["tk", "pa", "by", "bw", "fp"]) for (const flat of data[k] || []) L.polyline(decode(flat), { renderer: pathRend, interactive: false, k }).addTo(g);
+    // one layer per path type per chunk, so a redraw is a few strokes rather than thousands
+    for (const k of ["tk", "pa", "by", "bw", "fp"]) if (data[k]?.length) L.polyline(data[k].map(decode), { renderer: pathRend, interactive: false, k }).addTo(g);
     trails.chunks.set(id, g);
   } catch (e) { console.warn("trails", id, e); }
   trails.loading.delete(id);
@@ -745,8 +746,7 @@ ctl.onAdd = () => {
       <div class="checks">${Object.entries(OVERLAYS).map(([k, v]) => `<label><input type="checkbox" id="ov-${k}" value="${k}">${v}</label>` + (k === "paths" ? `<div class="trailkey" id="trailKey">${Object.values(TRAIL_STYLE).map(t =>
         `<svg width="28" height="8" aria-hidden="true"><line x1="0" y1="4" x2="28" y2="4" stroke="var(${t.c})" stroke-width="${t.w}" stroke-dasharray="${t.d}"/></svg><span>${t.name}</span>`).join("")}</div>` : "")).join("")}</div>
       <div class="note" id="layerNote"></div>
-    </div>
-    <button class="btn small" id="fitBtn" title="Zoom to all visible spots">Fit spots</button><button class="btn small" id="leedsBtn" title="Back to Leeds">Leeds</button>`;
+    </div>`;
   L.DomEvent.disableClickPropagation(d);
   L.DomEvent.disableScrollPropagation(d);
   return d;
@@ -771,8 +771,6 @@ map.on("moveend", () => { Object.values(rasters).forEach(r => r.update()); updat
 map.on("zoomend", () => { if (!$("#layerBox").hidden) syncLayerBox(); });
 applyLayers();
 fetch("layers/layers.json").then(r => r.ok ? r.json() : null).then(m => { if (m) { LAYERS = m; Object.values(rasters).forEach(r => r.update()); updateContours(); updateTrails(); } }).catch(() => {});
-$("#leedsBtn").onclick = () => map.setView(LEEDS, 9);
-$("#fitBtn").onclick = () => { const f = filtered(); if (!f.length) return; map.fitBounds(L.latLngBounds(f.map(x => [x.lat, x.lng])).pad(0.2), { maxZoom: 15 }); };
 
 map.on("click", (e) => { if (S.mode === "form") setDraftLocation([e.latlng.lat, e.latlng.lng], "map"); });
 
