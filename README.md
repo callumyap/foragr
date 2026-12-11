@@ -1,4 +1,4 @@
-# Leeds Foray Log
+# Mushroom spotter
 
 Mushroom-spot map centred on Leeds. Each spot keeps dated observations (species, abundance, notes, photos), so you can follow how a spot flushes through the season. Static site hosted on Vercel (deployed from the GitHub repo `callumyap/foragr`); spots and photos sync through Firebase (Google or email sign-in + Firestore). The log is shared: everyone with access sees and edits the same spots, observations, photos and mushrooms. Satellite imagery is live from Esri World Imagery; footpaths, woods, roads and places are from OpenStreetMap.
 
